@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 30px 0; background: #f5efe6; font-family: 'Segoe UI', Arial, sans-serif; }
+  .card { width: 1060px; margin: 0 auto 44px; background: #ffffff; border: 1px solid #e2d6c2; border-radius: 10px; overflow: hidden; }
+  .head { background: #10241e; color: #f5efe6; padding: 13px 22px; display: flex; align-items: baseline; justify-content: space-between; gap: 20px; }
+  .head b { font-family: 'Fraunces', Georgia, serif; font-weight: 600; font-size: 17px; }
+  .head span { font-family: Consolas, monospace; font-size: 12px; color: #d9c39a; }
+  pre { margin: 0; padding: 18px 22px 20px; font: 13px/1.62 Consolas, 'Courier New', monospace; color: #201c18; white-space: pre; tab-size: 2; }
+  .ln { display: inline-block; width: 40px; color: #b6a992; }
+  .c { color: #7c8f6f; font-style: italic; }
+  .s { color: #a4543a; }
+</style></head><body>
+<section class="card" id="01-bookings-service">
+  <div class="head"><b>Création transactionnelle + anti-double réservation</b><span>api/src/bookings/bookings.service.ts</span></div>
+  <pre><span class="ln"> 1</span>private async createInternal(input: {
+<span class="ln"> 2</span>    roomId: string;
+<span class="ln"> 3</span>    clientId: string;
+<span class="ln"> 4</span>    checkIn: string;
+<span class="ln"> 5</span>    checkOut: string;
+<span class="ln"> 6</span>    adults?: number;
+<span class="ln"> 7</span>    children?: number;
+<span class="ln"> 8</span>    notes?: string;
+<span class="ln"> 9</span>    status?: string;
+<span class="ln">10</span>  }) {
+<span class="ln">11</span>    this.assertDates(input.checkIn, input.checkOut);
+<span class="ln">12</span> 
+<span class="ln">13</span>    return this.dataSource.transaction(async (manager) =&gt; {
+<span class="ln">14</span>      const room = await manager.findOne(Room, {
+<span class="ln">15</span>        where: { id: input.roomId },
+<span class="ln">16</span>        relations: [<span class="s">'category'</span>],
+<span class="ln">17</span>      });
+<span class="ln">18</span>      if (!room) throw new NotFoundException(<span class="s">'Chambre introuvable.'</span>);
+<span class="ln">19</span>      if (room.status === <span class="s">'hidden'</span> || room.status === <span class="s">'maintenance'</span>) {
+<span class="ln">20</span>        throw new ConflictException(<span class="s">'Cette chambre n’est pas ouverte à la réservation.'</span>);
+<span class="ln">21</span>      }
+<span class="ln">22</span> 
+<span class="ln">23</span>      const client = await manager.findOne(Client, { where: { id: input.clientId } });
+<span class="ln">24</span>      if (!client) throw new NotFoundException(<span class="s">'Client introuvable.'</span>);
+<span class="ln">25</span> 
+<span class="ln">26</span>      const guests = (input.adults ?? 1) + (input.children ?? 0);
+<span class="ln">27</span>      if (guests &gt; room.capacity) {
+<span class="ln">28</span>        throw new ConflictException(
+<span class="ln">29</span>          `Cette chambre accueille ${room.capacity} personne(s) maximum.`,
+<span class="ln">30</span>        );
+<span class="ln">31</span>      }
+<span class="ln">32</span> 
+<span class="ln">33</span>      const existing = await manager
+<span class="ln">34</span>        .createQueryBuilder(Booking, <span class="s">'b'</span>)
+<span class="ln">35</span>        .where(<span class="s">'b.roomId = :roomId'</span>, { roomId: room.id })
+<span class="ln">36</span>        .andWhere(<span class="s">'b.status != :cancelled'</span>, { cancelled: <span class="s">'cancelled'</span> })
+<span class="ln">37</span>        .andWhere(<span class="s">'b.checkIn &lt; :checkOut'</span>, { checkOut: input.checkOut })
+<span class="ln">38</span>        .andWhere(<span class="s">'b.checkOut &gt; :checkIn'</span>, { checkIn: input.checkIn })
+<span class="ln">39</span>        .getOne();
+<span class="ln">40</span> 
+<span class="ln">41</span>      if (existing) {
+<span class="ln">42</span>        throw new ConflictException(
+<span class="ln">43</span>          `Chambre indisponible sur ces dates (réservation ${existing.reference}).`,
+<span class="ln">44</span>        );
+<span class="ln">45</span>      }
+<span class="ln">46</span> 
+<span class="ln">47</span>      const nights = nightsBetween(input.checkIn, input.checkOut);
+<span class="ln">48</span>      const booking = manager.create(Booking, {
+<span class="ln">49</span>        reference: this.reference(),
+<span class="ln">50</span>        room,
+<span class="ln">51</span>        client,
+<span class="ln">52</span>        checkIn: input.checkIn,
+<span class="ln">53</span>        checkOut: input.checkOut,
+<span class="ln">54</span>        adults: input.adults ?? 1,
+<span class="ln">55</span>        children: input.children ?? 0,
+<span class="ln">56</span>        notes: input.notes ?? <span class="s">''</span>,
+<span class="ln">57</span>        status: (input.status as BookingStatus) ?? <span class="s">'confirmed'</span>,
+<span class="ln">58</span>        total: nights * room.pricePerNight,
+<span class="ln">59</span>      });
+<span class="ln">60</span>      return manager.save(booking);
+<span class="ln">61</span>    });
+<span class="ln">62</span>  }
+<span class="ln">63</span> 
+<span class="ln">64</span>  async create(dto: CreateBookingDto) {
+<span class="ln">65</span>    const booking = await this.createInternal(dto);
+<span class="ln">66</span>    return { ...booking, ticket: await this.mail.sendTicket(booking) };
+<span class="ln">67</span>  }</pre>
+</section>
+<section class="card" id="02-auth-service">
+  <div class="head"><b>Connexion : bcrypt + signature du jeton JWT</b><span>api/src/auth/auth.service.ts</span></div>
+  <pre><span class="ln"> 1</span>import { Injectable, UnauthorizedException } from <span class="s">'@nestjs/common'</span>;
+<span class="ln"> 2</span>import { InjectRepository } from <span class="s">'@nestjs/typeorm'</span>;
+<span class="ln"> 3</span>import { Repository } from <span class="s">'typeorm'</span>;
+<span class="ln"> 4</span>import { JwtService } from <span class="s">'@nestjs/jwt'</span>;
+<span class="ln"> 5</span>import * as bcrypt from <span class="s">'bcryptjs'</span>;
+<span class="ln"> 6</span>import { User } from <span class="s">'../users/user.entity'</span>;
+<span class="ln"> 7</span>import { LoginDto } from <span class="s">'./dto/login.dto'</span>;
+<span class="ln"> 8</span> 
+<span class="ln"> 9</span>@Injectable()
+<span class="ln">10</span>export class AuthService {
+<span class="ln">11</span>  constructor(
+<span class="ln">12</span>    @InjectRepository(User) private readonly users: Repository&lt;User&gt;,
+<span class="ln">13</span>    private readonly jwt: JwtService,
+<span class="ln">14</span>  ) {}
+<span class="ln">15</span> 
+<span class="ln">16</span>  async login(dto: LoginDto) {
+<span class="ln">17</span>    const user = await this.users.findOne({
+<span class="ln">18</span>      where: { email: dto.email.trim().toLowerCase() },
+<span class="ln">19</span>    });
+<span class="ln">20</span>    if (!user) throw new UnauthorizedException(<span class="s">'Identifiants incorrects.'</span>);
+<span class="ln">21</span>    const valid = await bcrypt.compare(dto.password, user.passwordHash);
+<span class="ln">22</span>    if (!valid) throw new UnauthorizedException(<span class="s">'Identifiants incorrects.'</span>);
+<span class="ln">23</span> 
+<span class="ln">24</span>    const token = await this.jwt.signAsync({ sub: user.id, role: user.role });
+<span class="ln">25</span>    return {
+<span class="ln">26</span>      token,
+<span class="ln">27</span>      user: {
+<span class="ln">28</span>        id: user.id,
+<span class="ln">29</span>        email: user.email,
+<span class="ln">30</span>        firstName: user.firstName,
+<span class="ln">31</span>        lastName: user.lastName,
+<span class="ln">32</span>        role: user.role,
+<span class="ln">33</span>      },
+<span class="ln">34</span>    };
+<span class="ln">35</span>  }
+<span class="ln">36</span>}</pre>
+</section>
+<section class="card" id="03-mail-service">
+  <div class="head"><b>Envoi du ticket : SMTP ou archive locale</b><span>api/src/mail/mail.service.ts</span></div>
+  <pre><span class="ln"> 1</span>async sendTicket(booking: Booking): Promise&lt;TicketDelivery&gt; {
+<span class="ln"> 2</span>    const to = booking.client?.email;
+<span class="ln"> 3</span>    if (!to) {
+<span class="ln"> 4</span>      this.log.error(`Réservation ${booking.reference} sans e-mail client.`);
+<span class="ln"> 5</span>      return { sent: false, transport: <span class="s">'error'</span>, to: <span class="s">''</span>, error: <span class="s">'E-mail client manquant.'</span> };
+<span class="ln"> 6</span>    }
+<span class="ln"> 7</span> 
+<span class="ln"> 8</span>    const html = renderTicketEmail(booking);
+<span class="ln"> 9</span>    const ics = buildTicketIcs(booking);
+<span class="ln">10</span>    const previewPath = this.savePreview(booking, html, ics);
+<span class="ln">11</span> 
+<span class="ln">12</span>    const nights = Math.max(
+<span class="ln">13</span>      0,
+<span class="ln">14</span>      Math.round(
+<span class="ln">15</span>        (Date.parse(`${booking.checkOut}T00:00:00Z`) -
+<span class="ln">16</span>          Date.parse(`${booking.checkIn}T00:00:00Z`)) /
+<span class="ln">17</span>          86400000,
+<span class="ln">18</span>      ),
+<span class="ln">19</span>    );
+<span class="ln">20</span>    const text = [
+<span class="ln">21</span>      `ReHo — votre ticket de séjour`,
+<span class="ln">22</span>      ``,
+<span class="ln">23</span>      `Client : ${booking.client.firstName} ${booking.client.lastName}`,
+<span class="ln">24</span>      `Chambre / Maison : ${booking.room?.name ?? <span class="s">'—'</span>} (n° ${booking.room?.number ?? <span class="s">'—'</span>})`,
+<span class="ln">25</span>      `Durée : ${nights} nuit(s)`,
+<span class="ln">26</span>      `Prix du séjour : ${booking.total} € — règlement sur place`,
+<span class="ln">27</span>      `Référence : ${booking.reference}`,
+<span class="ln">28</span>      ``,
+<span class="ln">29</span>      `Votre ticket en ligne : ${ticketUrl(booking)}`,
+<span class="ln">30</span>      ``,
+<span class="ln">31</span>      `ReHo — Boulevard de la Marina, Cotonou, Bénin`,
+<span class="ln">32</span>      `+229 21 30 12 40 · bonjour@reho.bj`,
+<span class="ln">33</span>    ].join(<span class="s">'\n'</span>);
+<span class="ln">34</span> 
+<span class="ln">35</span>    try {
+<span class="ln">36</span>      const info = await this.transporter.sendMail({
+<span class="ln">37</span>        from: this.from,
+<span class="ln">38</span>        to,
+<span class="ln">39</span>        bcc: process.env.MAIL_BCC || undefined,
+<span class="ln">40</span>        replyTo: process.env.MAIL_REPLY_TO || <span class="s">'reservation@reho.bj'</span>,
+<span class="ln">41</span>        subject: `Votre ticket ReHo — ${booking.reference}`,
+<span class="ln">42</span>        text,
+<span class="ln">43</span>        html,
+<span class="ln">44</span>        attachments: [
+<span class="ln">45</span>          {
+<span class="ln">46</span>            filename: `reho-${booking.reference}.ics`,
+<span class="ln">47</span>            content: ics,
+<span class="ln">48</span>            contentType: <span class="s">'text/calendar; charset=utf-8; method=PUBLISH'</span>,
+<span class="ln">49</span>          },
+<span class="ln">50</span>        ],
+<span class="ln">51</span>      });
+<span class="ln">52</span> 
+<span class="ln">53</span>      if (this.mode === <span class="s">'preview'</span>) {
+<span class="ln">54</span>        this.log.log(
+<span class="ln">55</span>          `Ticket ${booking.reference} généré pour ${to} (aperçu : ${previewPath}).`,
+<span class="ln">56</span>        );
+<span class="ln">57</span>        return { sent: false, transport: <span class="s">'preview'</span>, to, previewPath };
+<span class="ln">58</span>      }
+<span class="ln">59</span> 
+<span class="ln">60</span>      this.log.log(
+<span class="ln">61</span>        `Ticket ${booking.reference} envoyé à ${to} (${(info as { messageId?: string }).messageId ?? <span class="s">'smtp'</span>}).`,
+<span class="ln">62</span>      );
+<span class="ln">63</span>      return { sent: true, transport: <span class="s">'smtp'</span>, to };
+<span class="ln">64</span>    } catch (error) {
+<span class="ln">65</span>      const message = error instanceof Error ? error.message : String(error);
+<span class="ln">66</span>      this.log.error(
+<span class="ln">67</span>        `Échec de l’envoi du ticket ${booking.reference} à ${to} : ${message}`,
+<span class="ln">68</span>      );
+<span class="ln">69</span>      return { sent: false, transport: <span class="s">'error'</span>, to, previewPath, error: message };
+<span class="ln">70</span>    }
+<span class="ln">71</span>  }
+<span class="ln">72</span>}</pre>
+</section>
+<section class="card" id="04-ticket-template">
+  <div class="head"><b>Ticket : lien signé et fichier calendrier ICS</b><span>api/src/mail/ticket.template.ts</span></div>
+  <pre><span class="ln"> 1</span>export function ticketUrl(booking: Booking) {
+<span class="ln"> 2</span>  const email = encodeURIComponent(booking.client?.email ?? <span class="s">''</span>);
+<span class="ln"> 3</span>  return `${BRAND.api}/bookings/${booking.id}/ticket?email=${email}`;
+<span class="ln"> 4</span>}
+<span class="ln"> 5</span> 
+<span class="ln"> 6</span>export function buildTicketIcs(booking: Booking) {
+<span class="ln"> 7</span>  const dt = (iso: string) =&gt; iso.replaceAll(<span class="s">'-'</span>, <span class="s">''</span>);
+<span class="ln"> 8</span>  return [
+<span class="ln"> 9</span>    <span class="s">'BEGIN:VCALENDAR'</span>,
+<span class="ln">10</span>    <span class="s">'VERSION:2.0'</span>,
+<span class="ln">11</span>    <span class="s">'PRODID:-<span class="c">//ReHo//Reservation//FR'</span>,</span>
+<span class="ln">12</span>    <span class="s">'CALSCALE:GREGORIAN'</span>,
+<span class="ln">13</span>    <span class="s">'METHOD:PUBLISH'</span>,
+<span class="ln">14</span>    <span class="s">'BEGIN:VEVENT'</span>,
+<span class="ln">15</span>    `UID:${booking.reference}@reho.bj`,
+<span class="ln">16</span>    `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, <span class="s">''</span>).split(<span class="s">'.'</span>)[0]}Z`,
+<span class="ln">17</span>    `DTSTART;VALUE=DATE:${dt(booking.checkIn)}`,
+<span class="ln">18</span>    `DTEND;VALUE=DATE:${dt(booking.checkOut)}`,
+<span class="ln">19</span>    `SUMMARY:Séjour au ReHo — ${booking.room?.name ?? <span class="s">'Chambre'</span>}`,
+<span class="ln">20</span>    `DESCRIPTION:Ticket ${booking.reference} — ${booking.client?.firstName ?? <span class="s">''</span>} ${booking.client?.lastName ?? <span class="s">''</span>}`,
+<span class="ln">21</span>    `LOCATION:${BRAND.address}`,
+<span class="ln">22</span>    <span class="s">'END:VEVENT'</span>,
+<span class="ln">23</span>    <span class="s">'END:VCALENDAR'</span>,
+<span class="ln">24</span>  ].join(<span class="s">'\r\n'</span>);
+<span class="ln">25</span>}
+<span class="ln">26</span> 
+<span class="ln">27</span>/**
+<span class="ln">28</span> * Carte de ticket réutilisée dans l'e-mail et dans la page imprimable.
+<span class="ln">29</span> * Contenu volontairement minimal : client, chambre / maison, durée, prix.
+<span class="ln">30</span> */</pre>
+</section>
+<section class="card" id="05-api-client">
+  <div class="head"><b>Client API : jeton, erreurs, nettoyage du 401</b><span>web/src/lib/api.ts</span></div>
+  <pre><span class="ln"> 1</span>async function request&lt;T&gt;(path: string, options: RequestInit = {}): Promise&lt;T&gt; {
+<span class="ln"> 2</span>  const token = getToken();
+<span class="ln"> 3</span>  const headers = new Headers(options.headers);
+<span class="ln"> 4</span>  headers.set(<span class="s">'Content-Type'</span>, <span class="s">'application/json'</span>);
+<span class="ln"> 5</span>  if (token) headers.set(<span class="s">'Authorization'</span>, `Bearer ${token}`);
+<span class="ln"> 6</span> 
+<span class="ln"> 7</span>  let res: Response;
+<span class="ln"> 8</span>  try {
+<span class="ln"> 9</span>    res = await fetch(`${API_URL}${path}`, { ...options, headers });
+<span class="ln">10</span>  } catch {
+<span class="ln">11</span>    throw new ApiError(
+<span class="ln">12</span>      <span class="s">'Impossible de joindre le serveur. Vérifiez que l’API est démarrée sur le port 3001.'</span>,
+<span class="ln">13</span>      0,
+<span class="ln">14</span>    );
+<span class="ln">15</span>  }
+<span class="ln">16</span> 
+<span class="ln">17</span>  if (!res.ok) {
+<span class="ln">18</span>    let message = `Erreur ${res.status}`;
+<span class="ln">19</span>    try {
+<span class="ln">20</span>      const body = await res.json();
+<span class="ln">21</span>      message = Array.isArray(body.message)
+<span class="ln">22</span>        ? body.message.join(<span class="s">' · '</span>)
+<span class="ln">23</span>        : body.message || message;
+<span class="ln">24</span>    } catch {
+<span class="ln">25</span>      /* ignore */
+<span class="ln">26</span>    }
+<span class="ln">27</span>    if (res.status === 401 &amp;&amp; !path.includes(<span class="s">'/auth/login'</span>)) {
+<span class="ln">28</span>      clearSession();
+<span class="ln">29</span>    }
+<span class="ln">30</span>    throw new ApiError(message, res.status);
+<span class="ln">31</span>  }
+<span class="ln">32</span> 
+<span class="ln">33</span>  if (res.status === 204) return undefined as T;
+<span class="ln">34</span>  return (await res.json()) as T;
+<span class="ln">35</span>}</pre>
+</section>
+<section class="card" id="06-booking-page">
+  <div class="head"><b>Page de réservation : envoi du formulaire</b><span>web/src/pages/BookingPage.tsx</span></div>
+  <pre><span class="ln"> 1</span>const submit = async (e: React.FormEvent) =&gt; {
+<span class="ln"> 2</span>    e.preventDefault();
+<span class="ln"> 3</span>    if (!accepted) {
+<span class="ln"> 4</span>      setError(<span class="s">'Merci d’accepter les conditions de séjour.'</span>);
+<span class="ln"> 5</span>      return;
+<span class="ln"> 6</span>    }
+<span class="ln"> 7</span>    setSubmitting(true);
+<span class="ln"> 8</span>    setError(<span class="s">''</span>);
+<span class="ln"> 9</span>    try {
+<span class="ln">10</span>      const booking = await api.post&lt;Booking&gt;(<span class="s">'/bookings/public'</span>, {
+<span class="ln">11</span>        roomId: room.id,
+<span class="ln">12</span>        checkIn,
+<span class="ln">13</span>        checkOut,
+<span class="ln">14</span>        adults,
+<span class="ln">15</span>        children: Number(form.children),
+<span class="ln">16</span>        firstName: form.firstName.trim(),
+<span class="ln">17</span>        lastName: form.lastName.trim(),
+<span class="ln">18</span>        email: form.email.trim(),
+<span class="ln">19</span>        phone: form.phone.trim(),
+<span class="ln">20</span>        country: form.country,
+<span class="ln">21</span>        notes: form.notes.trim(),
+<span class="ln">22</span>      });
+<span class="ln">23</span>      navigate(<span class="s">'/confirmation'</span>, { state: { booking } });
+<span class="ln">24</span>    } catch (err) {
+<span class="ln">25</span>      setError((err as Error).message);
+<span class="ln">26</span>      window.scrollTo({ top: 0, behavior: <span class="s">'smooth'</span> });
+<span class="ln">27</span>    } finally {
+<span class="ln">28</span>      setSubmitting(false);
+<span class="ln">29</span>    }
+<span class="ln">30</span>  };</pre>
+</section>
+<section class="card" id="07-auth-context">
+  <div class="head"><b>Contexte d’authentification : reprise de session</b><span>web/src/context/AuthContext.tsx</span></div>
+  <pre><span class="ln"> 1</span>export function AuthProvider({ children }: { children: ReactNode }) {
+<span class="ln"> 2</span>  const [user, setUser] = useState&lt;AuthUser | null&gt;(() =&gt; getStoredUser&lt;AuthUser&gt;());
+<span class="ln"> 3</span>  const [ready, setReady] = useState(false);
+<span class="ln"> 4</span> 
+<span class="ln"> 5</span>  useEffect(() =&gt; {
+<span class="ln"> 6</span>    let alive = true;
+<span class="ln"> 7</span>    const boot = async () =&gt; {
+<span class="ln"> 8</span>      if (!getToken()) {
+<span class="ln"> 9</span>        setReady(true);
+<span class="ln">10</span>        return;
+<span class="ln">11</span>      }
+<span class="ln">12</span>      try {
+<span class="ln">13</span>        const me = await api.get&lt;AuthUser&gt;(<span class="s">'/auth/me'</span>);
+<span class="ln">14</span>        if (alive) {
+<span class="ln">15</span>          setUser(me);
+<span class="ln">16</span>          setSession(getToken()!, me);
+<span class="ln">17</span>        }
+<span class="ln">18</span>      } catch {
+<span class="ln">19</span>        clearSession();
+<span class="ln">20</span>        if (alive) setUser(null);
+<span class="ln">21</span>      } finally {
+<span class="ln">22</span>        if (alive) setReady(true);
+<span class="ln">23</span>      }
+<span class="ln">24</span>    };
+<span class="ln">25</span>    boot();
+<span class="ln">26</span>    return () =&gt; {
+<span class="ln">27</span>      alive = false;
+<span class="ln">28</span>    };
+<span class="ln">29</span>  }, []);
+<span class="ln">30</span> 
+<span class="ln">31</span>  const login = useCallback(async (email: string, password: string) =&gt; {
+<span class="ln">32</span>    const res = await api.post&lt;LoginResponse&gt;(<span class="s">'/auth/login'</span>, { email, password });
+<span class="ln">33</span>    setSession(res.token, res.user);
+<span class="ln">34</span>    setUser(res.user);
+<span class="ln">35</span>    return res.user;
+<span class="ln">36</span>  }, []);
+<span class="ln">37</span> 
+<span class="ln">38</span>  const logout = useCallback(() =&gt; {
+<span class="ln">39</span>    clearSession();
+<span class="ln">40</span>    setUser(null);
+<span class="ln">41</span>  }, []);
+<span class="ln">42</span> 
+<span class="ln">43</span>  const value = useMemo(
+<span class="ln">44</span>    () =&gt; ({ user, ready, login, logout }),
+<span class="ln">45</span>    [user, ready, login, logout],
+<span class="ln">46</span>  );
+<span class="ln">47</span> 
+<span class="ln">48</span>  return &lt;AuthContext.Provider value={value}&gt;{children}&lt;/AuthContext.Provider&gt;;
+<span class="ln">49</span>}</pre>
+</section>
+<section class="card" id="08-theme">
+  <div class="head"><b>Design system Tailwind 4 : palette et typographies</b><span>web/src/styles.css</span></div>
+  <pre><span class="ln"> 1</span>@theme {
+<span class="ln"> 2</span>  --color-ivory: #f5efe6;
+<span class="ln"> 3</span>  --color-paper: #fbf8f2;
+<span class="ln"> 4</span>  --color-sand: #e9dfd0;
+<span class="ln"> 5</span>  --color-ink: #14110f;
+<span class="ln"> 6</span>  --color-ash: #6e675f;
+<span class="ln"> 7</span>  --color-brass: #b08d57;
+<span class="ln"> 8</span>  --color-terracotta: #a4543a;
+<span class="ln"> 9</span>  --color-night: #10241e;
+<span class="ln">10</span>  --color-night-soft: #1b332b;
+<span class="ln">11</span>  --color-sea: #3d6a5d;
+<span class="ln">12</span>  --color-rose: #c98f7a;
+<span class="ln">13</span> 
+<span class="ln">14</span>  --font-display: <span class="s">'Fraunces'</span>, <span class="s">'Cormorant Garamond'</span>, Georgia, serif;
+<span class="ln">15</span>  --font-sans: <span class="s">'Manrope'</span>, ui-sans-serif, system-ui, sans-serif;
+<span class="ln">16</span> 
+<span class="ln">17</span>  --shadow-lift: 0 24px 60px -30px rgb(20 17 15 / 0.35);
+<span class="ln">18</span>  --shadow-panel: 0 30px 90px -40px rgb(20 17 15 / 0.5);
+<span class="ln">19</span>}</pre>
+</section>
+</body></html>

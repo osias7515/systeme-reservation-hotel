@@ -1,0 +1,2609 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>ReHo — Documentation technique complète</title>
+<style>
+  :root {
+    --ink: #14110f; --ash: #6e675f; --paper: #fbf8f2; --ivory: #f5efe6;
+    --sand: #e9dfd0; --brass: #b08d57; --night: #10241e; --night2: #1b332b;
+    --sea: #3d6a5d; --terra: #a4543a; --line: #ddd3c4;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    color: var(--ink); background: #fff; font-size: 10.4pt; line-height: 1.55;
+  }
+  @page { size: A4; margin: 17mm 15mm 19mm 15mm; }
+  @page :first { margin: 0; }
+  h1, h2, h3, h4 { font-family: Georgia, "Times New Roman", serif; font-weight: 400; color: var(--ink); margin: 0; page-break-after: avoid; break-after: avoid; }
+  h2 { font-size: 22pt; line-height: 1.08; letter-spacing: -0.02em; margin: 0 0 4mm; }
+  h3 { font-size: 14pt; margin: 7mm 0 2.5mm; }
+  h4 { font-size: 11.5pt; margin: 5mm 0 1.5mm; font-weight: 700; font-family: "Segoe UI", Arial, sans-serif; }
+  p { margin: 0 0 3mm; }
+  ul, ol { margin: 0 0 3.5mm; padding-left: 5.5mm; }
+  li { margin-bottom: 1.4mm; }
+  strong { color: var(--ink); }
+  a { color: var(--sea); text-decoration: none; }
+  code, .mono { font-family: Consolas, "Courier New", monospace; font-size: 8.9pt; background: #f2eee7; padding: 0.4mm 1.2mm; border-radius: 1mm; }
+  pre {
+    font-family: Consolas, "Courier New", monospace; font-size: 8.2pt; line-height: 1.5;
+    background: #f6f2ea; border: 1px solid var(--line); border-left: 3px solid var(--brass);
+    padding: 3mm 4mm; margin: 2mm 0 4mm; white-space: pre-wrap; page-break-inside: auto; break-inside: auto;
+  }
+  pre code { background: none; padding: 0; }
+  .page { page-break-before: always; }
+  .no-break { page-break-inside: avoid; }
+  .small { font-size: 8.8pt; color: var(--ash); }
+  .muted { color: var(--ash); }
+  .brass { color: #8a6a3a; }
+  .eyebrow { font-size: 7.2pt; letter-spacing: 0.24em; text-transform: uppercase; color: var(--brass); font-weight: 700; margin-bottom: 2.5mm; }
+  section:not(.page) > .eyebrow { margin-top: 9mm; }
+  .rule { border-top: 1px solid var(--line); margin: 5mm 0; }
+  .cover {
+    height: 297mm; background: var(--night); color: var(--paper);
+    padding: 26mm 22mm; position: relative; page-break-after: always; overflow: hidden;
+  }
+  .cover:after {
+    content: ""; position: absolute; right: -60mm; bottom: -70mm; width: 190mm; height: 190mm;
+    border: 1px solid rgba(176,141,87,.28); border-radius: 50%;
+  }
+  .cover:before {
+    content: ""; position: absolute; right: -20mm; bottom: -30mm; width: 120mm; height: 120mm;
+    border: 1px solid rgba(176,141,87,.18); border-radius: 50%;
+  }
+  .cover .brand { display: flex; align-items: center; gap: 5mm; }
+  .cover .monogram {
+    width: 17mm; height: 17mm; border: 1px solid var(--brass); color: var(--brass);
+    display: flex; align-items: center; justify-content: center;
+    font-family: Georgia, serif; font-size: 12pt; letter-spacing: .16em;
+  }
+  .cover .brandname { font-family: Georgia, serif; font-size: 22pt; letter-spacing: .22em; }
+  .cover .brandsub { font-size: 7pt; letter-spacing: .3em; text-transform: uppercase; color: rgba(251,248,242,.55); margin-top: 1.5mm; }
+  .cover .kicker { margin-top: 60mm; color: var(--brass); font-size: 8pt; letter-spacing: .3em; text-transform: uppercase; }
+  .cover h1 {
+    color: var(--paper); font-size: 44pt; line-height: .98; letter-spacing: -.03em;
+    margin: 5mm 0 6mm; max-width: 145mm;
+  }
+  .cover .lede { color: rgba(251,248,242,.7); font-size: 11.5pt; max-width: 125mm; line-height: 1.65; }
+  .cover .meta { position: absolute; left: 22mm; right: 22mm; bottom: 22mm; display: flex; gap: 14mm; border-top: 1px solid rgba(251,248,242,.16); padding-top: 6mm; }
+  .cover .meta div { font-size: 8.5pt; color: rgba(251,248,242,.5); }
+  .cover .meta b { display: block; color: var(--paper); font-size: 9.5pt; margin-top: 1mm; font-weight: 500; }
+  .toc { display: grid; grid-template-columns: 1fr 1fr; gap: 2mm 12mm; margin-top: 8mm; }
+  .toc a { display: flex; justify-content: space-between; gap: 4mm; padding: 2.4mm 0; border-bottom: 1px solid var(--line); color: var(--ink); font-size: 9.5pt; }
+  .toc a span:first-child { color: var(--brass); font-family: Georgia, serif; width: 8mm; flex: none; }
+  .toc a span:nth-child(2) { flex: 1; }
+  table { width: 100%; border-collapse: collapse; margin: 2mm 0 5mm; font-size: 8.6pt; page-break-inside: auto; }
+  thead { display: table-header-group; }
+  tr { page-break-inside: avoid; }
+  th { background: var(--night); color: var(--paper); text-align: left; font-weight: 600; padding: 2mm 2.4mm; font-size: 7.6pt; letter-spacing: .05em; text-transform: uppercase; }
+  td { padding: 1.9mm 2.4mm; border-bottom: 1px solid var(--line); vertical-align: top; }
+  tbody tr:nth-child(even) { background: #faf7f1; }
+  .callout { background: var(--ivory); border: 1px solid var(--line); border-left: 3px solid var(--brass); padding: 3.5mm 4.5mm; margin: 3mm 0 5mm; page-break-inside: avoid; }
+  .callout.warn { border-left-color: var(--terra); background: #fbf1ec; }
+  .callout.ok { border-left-color: var(--sea); background: #eef4f1; }
+  .callout p:last-child { margin-bottom: 0; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; }
+  .card { border: 1px solid var(--line); padding: 4mm; background: #fdfbf7; page-break-inside: avoid; }
+  .card h4 { margin-top: 0; }
+  .kpi { display: flex; gap: 4mm; margin: 4mm 0 6mm; }
+  .kpi div { flex: 1; border: 1px solid var(--line); padding: 3.5mm; background: #fdfbf7; }
+  .kpi b { display: block; font-family: Georgia, serif; font-size: 19pt; font-weight: 400; }
+  .kpi span { font-size: 7.5pt; letter-spacing: .12em; text-transform: uppercase; color: var(--ash); }
+  .flow { display: flex; align-items: stretch; gap: 2mm; margin: 4mm 0 6mm; }
+  .flow div { flex: 1; border: 1px solid var(--line); background: #fdfbf7; padding: 3mm; font-size: 8.4pt; text-align: center; }
+  .flow div b { display: block; font-size: 8pt; color: var(--brass); margin-bottom: 1mm; }
+  .flow .arrow { flex: none; border: 0; background: none; color: var(--brass); font-size: 14pt; padding: 0 1mm; display: flex; align-items: center; }
+  .dbmap { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; margin: 3mm 0 5mm; }
+  .entity { border: 1px solid var(--line); page-break-inside: avoid; }
+  .entity .head { background: var(--night); color: var(--paper); padding: 2.5mm 3mm; font-family: Consolas, monospace; font-size: 9pt; display: flex; justify-content: space-between; }
+  .entity .head span { color: var(--brass); font-size: 7.5pt; }
+  .entity ul { list-style: none; margin: 0; padding: 2mm 3mm; }
+  .entity li { font-family: Consolas, monospace; font-size: 8pt; display: flex; justify-content: space-between; gap: 3mm; padding: 1mm 0; border-bottom: 1px dotted #e9e1d5; margin: 0; }
+  .entity li:last-child { border-bottom: 0; }
+  .entity li em { font-style: normal; color: var(--brass); }
+  .entity li span { color: var(--ash); font-size: 7.4pt; }
+  .shots { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; margin: 3mm 0; }
+  .shot { border: 1px solid var(--line); padding: 2mm; background: #fff; page-break-inside: avoid; }
+  .shot { break-inside: avoid; page-break-inside: avoid; }
+  .shot img { width: 100%; display: block; }
+  .shot p { font-size: 7.5pt; color: var(--ash); margin: 1.5mm 0 0; }
+  .shot.wide { grid-column: 1 / -1; }
+  .shot.wide .crop { height: 140mm; overflow: hidden; }
+  .shot.wide .crop img { width: 100%; height: auto; }
+  .shot.wide.fit .crop { display: flex; justify-content: center; background: var(--ivory); }
+  .shot.wide.fit .crop img { width: auto; height: 140mm; }
+  .two-col { columns: 2; column-gap: 8mm; }
+  .two-col li { break-inside: avoid; }
+  .doc-footer { margin-top: 6mm; border-top: 1px solid var(--line); padding-top: 3mm; font-size: 8pt; color: var(--ash); display: flex; justify-content: space-between; }
+</style>
+</head>
+<body>
+
+<!-- ================= COUVERTURE ================= -->
+<div class="cover">
+  <div class="brand">
+    <div class="monogram">RH</div>
+    <div>
+      <div class="brandname">REHO</div>
+      <div class="brandsub">Hôtel boutique · Cotonou</div>
+    </div>
+  </div>
+  <div class="kicker">Documentation technique &amp; fonctionnelle</div>
+  <h1>Le système de réservation ReHo, de la base de données au navigateur.</h1>
+  <p class="lede">Architecture, base de données SQLite, comptes utilisateurs, API NestJS, interface React, envoi des tickets par e-mail et guide d’exploitation.</p>
+  <div class="meta">
+    <div>Version<b>1.0 — Décembre 2026</b></div>
+    <div>Projet<b>ReHo Reservation System</b></div>
+    <div>Adresse<b>Boulevard de la Marina, Cotonou, Bénin</b></div>
+    <div>Stack<b>NestJS · React · SQLite</b></div>
+  </div>
+</div>
+
+<!-- ================= SOMMAIRE ================= -->
+<section>
+  <div class="eyebrow">Sommaire</div>
+  <h2>Ce que contient ce document</h2>
+  <p class="muted">Un tour complet du système : les choix techniques, le modèle de données, les comptes créés, le fonctionnement du frontend et les procédures d’exploitation.</p>
+  <div class="toc">
+    <a href="#s1"><span>01</span><span>Résumé exécutif</span></a>
+    <a href="#s2"><span>02</span><span>Présentation du projet</span></a>
+    <a href="#s3"><span>03</span><span>Architecture générale</span></a>
+    <a href="#s4"><span>04</span><span>Langages et technologies</span></a>
+    <a href="#s5"><span>05</span><span>La base de données</span></a>
+    <a href="#s6"><span>06</span><span>Modèle de données détaillé</span></a>
+    <a href="#s7"><span>07</span><span>Utilisateurs et données actuelles</span></a>
+    <a href="#s8"><span>08</span><span>Gestion et exploitation de la base</span></a>
+    <a href="#s9"><span>09</span><span>API backend NestJS</span></a>
+    <a href="#s10"><span>10</span><span>Frontend React</span></a>
+    <a href="#s11"><span>11</span><span>Flux fonctionnels</span></a>
+    <a href="#s12"><span>12</span><span>Sécurité</span></a>
+    <a href="#s13"><span>13</span><span>Tests et validation</span></a>
+    <a href="#s14"><span>14</span><span>Exploitation et production</span></a>
+    <a href="#s15"><span>15</span><span>Annexes et questions/réponses</span></a>
+    <a href="#annexeA"><span>A</span><span>Code backend annoté</span></a>
+    <a href="#annexeB"><span>B</span><span>Code frontend annoté</span></a>
+  </div>
+
+  <div class="callout" style="margin-top:8mm">
+    <p><strong>À retenir.</strong> La base n’a pas été créée dans un logiciel graphique : elle est générée automatiquement par <strong>TypeORM</strong> au démarrage de l’API NestJS, dans un fichier <strong>SQLite</strong> piloté par <strong>better-sqlite3</strong>. Les tables, contraintes et relations sont décrites dans le code TypeScript, puis synchronisées dans le fichier <code>api/data/hotel.sqlite</code>.</p>
+  </div>
+</section>
+
+<!-- ================= 01 RESUME ================= -->
+<section class="page" id="s1">
+  <div class="eyebrow">01 — Résumé exécutif</div>
+  <h2>Un système complet, autonome et documenté.</h2>
+  <p><strong>ReHo</strong> est un hôtel boutique à Cotonou, au Bénin. Le système couvre tout le parcours : vitrine publique, réservation, confirmation, ticket de séjour par e-mail, puis gestion quotidienne dans un espace sécurisé.</p>
+
+  <div class="kpi">
+    <div><b>5</b><span>tables SQL</span></div>
+    <div><b>2</b><span>comptes internes</span></div>
+    <div><b>12</b><span>chambres &amp; villas</span></div>
+    <div><b>16</b><span>réservations en base</span></div>
+  </div>
+
+  <h3>Ce qui a été construit</h3>
+  <ul>
+    <li><strong>Site public</strong> : accueil éditorial, catalogue, fiche détaillée avec galerie et calendrier, réservation, confirmation.</li>
+    <li><strong>Espace admin</strong> : tableau de bord, planning, réservations, disponibilités, chambres et clients.</li>
+    <li><strong>API REST</strong> : NestJS, JWT, rôles admin/réception, validation, anti-double-réservation.</li>
+    <li><strong>Base</strong> : SQLite dans un fichier unique, schéma généré par TypeORM, seed, migration de marque.</li>
+    <li><strong>Tickets</strong> : HTML + <code>.ics</code>, envoi SMTP automatique, mode aperçu local sans SMTP.</li>
+  </ul>
+
+  <h3>Les choix structurants</h3>
+  <table>
+    <thead><tr><th>Besoin</th><th>Solution retenue</th><th>Pourquoi</th></tr></thead>
+    <tbody>
+      <tr><td>Zéro serveur de base</td><td>SQLite + better-sqlite3</td><td>Un fichier portable, sauvegarde immédiate.</td></tr>
+      <tr><td>Modèle maintenable</td><td>TypeORM en mode entités</td><td>Schéma décrit dans le code TypeScript.</td></tr>
+      <tr><td>Site rapide et élégant</td><td>React 19 + Vite + Tailwind 4</td><td>Rendu instantané, build statique.</td></tr>
+      <tr><td>API robuste</td><td>NestJS 11</td><td>Modules clairs, guards, validation.</td></tr>
+      <tr><td>Confirmation client</td><td>Nodemailer + template HTML</td><td>Ticket professionnel avec calendrier.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout ok">
+    <p><strong>État vérifié au 8 décembre 2026 :</strong> builds API et frontend réussis, connexion admin fonctionnelle, création de réservation testée, ticket HTML accessible, conflit de dates correctement rejeté (HTTP 409), données existantes conservées.</p>
+  </div>
+</section>
+
+<!-- ================= 02 PROJET ================= -->
+<section class="page" id="s2">
+  <div class="eyebrow">02 — Présentation</div>
+  <h2>Le projet ReHo.</h2>
+  <p>ReHo est une maison de bord de mer à Cotonou, repensée comme un hôtel boutique. Le site doit transmettre une atmosphère calme et haut de gamme, tout en offrant une réservation directe sans intermédiaire. L’administration doit rester simple : la réception doit pouvoir créer, modifier et suivre un séjour en quelques clics.</p>
+
+  <div class="grid2">
+    <div class="card">
+      <h4>Identité</h4>
+      <p><strong>ReHo</strong><br>Hôtel boutique · Cotonou<br>Boulevard de la Marina, Cotonou, Bénin<br>+229 21 30 12 40<br>bonjour@reho.bj<br>Fuseau : GMT+1</p>
+    </div>
+    <div class="card">
+      <h4>Positionnement</h4>
+      <p>12 chambres et villas réparties en trois univers : <strong>Chambres Océan</strong>, <strong>Suites Jardin</strong> et <strong>Villas ReHo</strong>. Prix en euros, règlement sur place, annulation gratuite jusqu’à 72 h avant l’arrivée.</p>
+    </div>
+  </div>
+
+  <h3>Périmètre fonctionnel</h3>
+  <table>
+    <thead><tr><th>Domaine</th><th>Fonctions livrées</th></tr></thead>
+    <tbody>
+      <tr><td>Site public</td><td>Accueil, hero, recherche de disponibilités, présentation des catégories, expériences, newsletter, pages chambres et détail.</td></tr>
+      <tr><td>Réservation</td><td>Formulaire client, calcul du total, vérification de disponibilité, création transactionnelle, confirmation et ticket.</td></tr>
+      <tr><td>Administration</td><td>Connexion, tableau de bord, planning, réservations, statuts, disponibilités, chambres, clients.</td></tr>
+      <tr><td>Notifications</td><td>Ticket HTML, version texte, fichier ICS, envoi SMTP, renvoi manuel depuis l’admin, archivage local en mode aperçu.</td></tr>
+      <tr><td>Données</td><td>Jeu de démonstration, migration de marque, sauvegarde automatique avant migration.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Utilisateurs cibles</h3>
+  <ul>
+    <li><strong>Voyageur</strong> : consulte le site, réserve une chambre, reçoit son ticket.</li>
+    <li><strong>Réception</strong> : gère les arrivées, départs, réservations et disponibilités.</li>
+    <li><strong>Administration</strong> : accès complet, suppression, gestion des chambres et des clients.</li>
+  </ul>
+
+  <div class="callout">
+    <p><strong>Note sur la devise.</strong> L’hôtel est au Bénin, mais les prix sont exprimés en euros dans l’application. Ce choix peut être changé en modifiant le formateur monétaire et les données de prix ; il n’a pas été demandé de basculer en franc CFA.</p>
+  </div>
+</section>
+
+<!-- ================= 03 ARCHITECTURE ================= -->
+<section class="page" id="s3">
+  <div class="eyebrow">03 — Architecture</div>
+  <h2>Trois couches, un seul dépôt.</h2>
+  <p>Le projet est organisé en deux applications complémentaires : une API NestJS et un frontend React. Les deux communiquent en HTTP/JSON. La base de données est embarquée côté API.</p>
+
+  <div class="flow">
+    <div><b>Navigateur</b>React 19<br>Vite · Tailwind<br>localhost:5173</div>
+    <div class="arrow">→</div>
+    <div><b>API REST</b>NestJS 11<br>JWT · Validation<br>localhost:3001/api</div>
+    <div class="arrow">→</div>
+    <div><b>Données</b>TypeORM<br>SQLite<br>hotel.sqlite</div>
+    <div class="arrow">→</div>
+    <div><b>E-mail</b>Nodemailer<br>SMTP ou aperçu<br>outbox</div>
+  </div>
+
+  <h3>Arborescence du dépôt</h3>
+  <pre><code>maison-alize/
+├─ api/                         API NestJS
+│  ├─ src/
+│  │  ├─ auth/                  login, JWT, rôles, guards
+│  │  ├─ bookings/              réservations, conflits, tickets
+│  │  ├─ clients/               fiches clients
+│  │  ├─ rooms/                 chambres et catégories
+│  │  ├─ availability/          disponibilités publiques
+│  │  ├─ dashboard/             indicateurs admin
+│  │  ├─ mail/                  SMTP, template HTML, ICS
+│  │  ├─ seed/                  jeu de démonstration
+│  │  ├─ common/                utilitaires de dates
+│  │  ├─ app.module.ts          configuration TypeORM
+│  │  └─ main.ts                bootstrap, CORS, validation
+│  ├─ data/
+│  │  ├─ hotel.sqlite           base de données
+│  │  ├─ hotel.backup-*.sqlite  sauvegardes
+│  │  └─ outbox/                tickets générés sans SMTP
+│  ├─ migrate-reho.cjs          migration de marque
+│  └─ .env.example              variables d’environnement
+├─ web/                         Frontend React
+│  ├─ src/
+│  │  ├─ components/            layouts, UI, animations
+│  │  ├─ context/               AuthContext
+│  │  ├─ lib/                   client API, types, formats
+│  │  ├─ pages/                 pages publiques
+│  │  ├─ pages/admin/           écrans d’administration
+│  │  ├─ App.tsx                routes
+│  │  └─ styles.css             thème Tailwind
+│  └─ dist/                     build de production
+├─ tools/                       captures QA
+└─ README.md                    guide de démarrage</code></pre>
+
+  <h3>Environnement d’exécution</h3>
+  <table>
+    <tbody>
+      <tr><th style="width:38%">Système</th><td>Windows, macOS ou Linux</td></tr>
+      <tr><th>Node.js</th><td>v24.18.0 (version utilisée lors de la livraison)</td></tr>
+      <tr><th>npm</th><td>11.16.0</td></tr>
+      <tr><th>API</th><td>http://localhost:3001/api</td></tr>
+      <tr><th>Frontend</th><td>http://localhost:5173</td></tr>
+      <tr><th>Base</th><td>api/data/hotel.sqlite (86 016 octets au 8 décembre 2026)</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Démarrage</h3>
+  <pre><code># Terminal 1 — API
+cd api
+npm install
+Copy-Item .env.example .env
+npm run start:dev
+
+# Terminal 2 — Frontend
+cd web
+npm install
+npm run dev</code></pre>
+
+  <div class="callout warn">
+    <p><strong>Important.</strong> Sans fichier <code>api/.env</code> renseigné, l’application fonctionne quand même : la base SQLite est créée automatiquement et les tickets sont écrits dans <code>api/data/outbox</code> au lieu d’être expédiés.</p>
+  </div>
+</section>
+
+<!-- ================= 04 LANGAGES ================= -->
+<section class="page" id="s4">
+  <div class="eyebrow">04 — Langages &amp; technologies</div>
+  <h2>Une stack TypeScript de bout en bout.</h2>
+  <p>Le langage principal est <strong>TypeScript</strong>, côté serveur comme côté client. Le SQL est produit par TypeORM ; aucun SQL brut n’est exposé dans l’interface. Le HTML et le CSS servent au rendu et aux e-mails.</p>
+
+  <h3>Langages utilisés</h3>
+  <table>
+    <thead><tr><th>Langage</th><th>Usage</th><th>Part du projet</th></tr></thead>
+    <tbody>
+      <tr><td><strong>TypeScript</strong></td><td>API NestJS, entités TypeORM, DTO, services, pages React, composants, types partagés.</td><td>Très majoritaire</td></tr>
+      <tr><td><strong>SQL</strong></td><td>Schéma généré et requêtes exécutées par TypeORM ; scripts de vérification et de migration.</td><td>Via l’ORM et scripts</td></tr>
+      <tr><td><strong>HTML</strong></td><td>Template du site, template du ticket e-mail et page imprimable.</td><td>Rendu</td></tr>
+      <tr><td><strong>CSS</strong></td><td>Thème Tailwind, composants, styles d’impression du ticket.</td><td>Présentation</td></tr>
+      <tr><td><strong>JavaScript (CommonJS)</strong></td><td>Script de migration <code>migrate-reho.cjs</code>, outil de captures CDP.</td><td>Outillage</td></tr>
+      <tr><td><strong>JSON / .env</strong></td><td>Configuration, réponses API, tableaux JSON stockés en base.</td><td>Échanges et configuration</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Backend — versions exactes</h3>
+  <table>
+    <thead><tr><th>Bibliothèque</th><th>Version</th><th>Rôle</th></tr></thead>
+    <tbody>
+      <tr><td>NestJS</td><td>^11.0.0</td><td>Framework HTTP, modules, injection de dépendances</td></tr>
+      <tr><td>TypeORM</td><td>^0.3.20</td><td>ORM, entités, relations, transactions</td></tr>
+      <tr><td>better-sqlite3</td><td>^12.2.0 (12.11.1 installé)</td><td>Pilote SQLite synchrone et rapide</td></tr>
+      <tr><td>SQLite</td><td>3.53.2</td><td>Moteur de base de données embarqué</td></tr>
+      <tr><td>@nestjs/jwt + passport-jwt</td><td>^11.0.0 / ^4.0.1</td><td>Authentification par jeton</td></tr>
+      <tr><td>bcryptjs</td><td>^2.4.3</td><td>Hachage des mots de passe</td></tr>
+      <tr><td>class-validator / class-transformer</td><td>^0.14.1 / ^0.5.1</td><td>Validation et transformation des DTO</td></tr>
+      <tr><td>nodemailer</td><td>^7.0.13</td><td>Envoi SMTP et génération des aperçus</td></tr>
+      <tr><td>dotenv</td><td>^16.6.1</td><td>Chargement du fichier <code>.env</code></td></tr>
+    </tbody>
+  </table>
+
+  <h3>Frontend — versions exactes</h3>
+  <table>
+    <thead><tr><th>Bibliothèque</th><th>Version</th><th>Rôle</th></tr></thead>
+    <tbody>
+      <tr><td>React / React DOM</td><td>^19.3.1</td><td>Bibliothèque UI et rendu</td></tr>
+      <tr><td>Vite</td><td>^7.3.8</td><td>Serveur de développement et build</td></tr>
+      <tr><td>TypeScript</td><td>~5.7.2</td><td>Typage statique</td></tr>
+      <tr><td>Tailwind CSS</td><td>^4.3.5</td><td>Thème et utilitaires CSS</td></tr>
+      <tr><td>@tailwindcss/vite</td><td>^4.3.5</td><td>Intégration Tailwind dans Vite</td></tr>
+      <tr><td>React Router DOM</td><td>^7.18.7</td><td>Navigation et routes protégées</td></tr>
+      <tr><td>Motion</td><td>^12.0.0</td><td>Animations, transitions, révélation au scroll</td></tr>
+      <tr><td>react-day-picker</td><td>^9.11.1</td><td>Calendrier de sélection des dates</td></tr>
+      <tr><td>date-fns</td><td>^4.4.0</td><td>Manipulation et formatage des dates</td></tr>
+      <tr><td>lucide-react</td><td>^0.468.0</td><td>Icônes</td></tr>
+      <tr><td>Lenis</td><td>^1.3.29</td><td>Défilement fluide</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout">
+    <p><strong>Pourquoi TypeScript partout ?</strong> Les mêmes concepts (chambre, client, réservation, statut) sont décrits côté serveur et côté client. Cela réduit les erreurs de champs, facilite les évolutions et rend le code lisible par un autre développeur.</p>
+  </div>
+</section>
+
+<!-- ================= 05 BASE DE DONNEES ================= -->
+<section class="page" id="s5">
+  <div class="eyebrow">05 — La base de données</div>
+  <h2>SQLite, générée par le code.</h2>
+
+  <h3>Quel est le logiciel de base de données ?</h3>
+  <p>La base repose sur <strong>SQLite</strong>, un moteur de base de données relationnelle <strong>embarqué</strong>. Il ne s’agit pas d’un serveur séparé comme MySQL ou PostgreSQL : SQLite est une bibliothèque qui lit et écrit un simple fichier sur le disque. Ici, le pilote utilisé est <strong>better-sqlite3 12.11.1</strong>, avec le moteur <strong>SQLite 3.53.2</strong>.</p>
+
+  <table>
+    <tbody>
+      <tr><th style="width:34%">SGBD</th><td>SQLite 3.53.2 (embarqué)</td></tr>
+      <tr><th>Pilote Node.js</th><td>better-sqlite3 12.11.1</td></tr>
+      <tr><th>ORM</th><td>TypeORM 0.3.20</td></tr>
+      <tr><th>Fichier</th><td><code>C:\Users\Osias KINSOU\Downloads\maison-alize\api\data\hotel.sqlite</code></td></tr>
+      <tr><th>Taille actuelle</th><td>86 016 octets (environ 84 Ko)</td></tr>
+      <tr><th>Encodage</th><td>UTF-8 ; dates au format ISO <code>AAAA-MM-JJ</code></td></tr>
+      <tr><th>Serveur à installer</th><td>Aucun. La base est créée au premier démarrage de l’API.</td></tr>
+      <tr><th>Alternative prévue</th><td>PostgreSQL, activable par variables d’environnement (<code>DB_TYPE=postgres</code>).</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Dans quel logiciel la base a-t-elle été créée ?</h3>
+  <p><strong>Aucun logiciel graphique n’a été utilisé.</strong> La base a été créée par le code de l’application :</p>
+  <ol>
+    <li>Au démarrage, <code>main.ts</code> charge la configuration avec <code>dotenv</code>.</li>
+    <li><code>app.module.ts</code> ouvre une connexion TypeORM vers <code>data/hotel.sqlite</code>.</li>
+    <li>TypeORM lit les classes <code>@Entity()</code> et crée les tables manquantes grâce à <code>synchronize: true</code>.</li>
+    <li>Le module <code>SeedModule</code> vérifie si la table <code>users</code> est vide. Si oui, <code>SeedService</code> insère les comptes, catégories, chambres, clients et réservations de démonstration.</li>
+  </ol>
+
+  <pre><code>// api/src/app.module.ts (extrait)
+TypeOrmModule.forRoot({
+  type: 'better-sqlite3',
+  database: join(process.cwd(), 'data', 'hotel.sqlite'),
+  autoLoadEntities: true,
+  synchronize: true,
+})</code></pre>
+
+  <p>Pour consulter ou modifier la base avec un outil graphique, on peut l’ouvrir avec <strong>DB Browser for SQLite</strong>, <strong>DBeaver</strong>, <strong>SQLiteStudio</strong> ou <strong>TablePlus</strong>. Ces logiciels n’ont pas servi à la création ; ils sont seulement des clients de lecture/écriture du fichier.</p>
+
+  <h3>Le schéma est-il créé automatiquement ?</h3>
+  <p>Oui. C’est l’approche <em>code-first</em> : les entités TypeScript sont la source de vérité. Chaque classe décorée avec <code>@Entity('nom')</code> produit une table ; chaque propriété décorée avec <code>@Column()</code> produit une colonne. Les relations <code>@ManyToOne</code> et <code>@OneToMany</code> produisent les clés étrangères.</p>
+
+  <div class="callout warn">
+    <p><strong>Point de production.</strong> <code>synchronize: true</code> est pratique en développement, mais dangereux en production : TypeORM peut modifier le schéma sans migration contrôlée. Pour une mise en production réelle, il faut passer à des migrations TypeORM explicites et désactiver la synchronisation automatique.</p>
+  </div>
+
+  <h3>Où sont stockées les données ?</h3>
+  <p>Tout est dans un seul fichier : <code>api/data/hotel.sqlite</code>. Les tickets générés sans SMTP sont dans <code>api/data/outbox</code>. Les sauvegardes créées avant migration sont nommées <code>hotel.backup-&lt;horodatage&gt;.sqlite</code>. Le fichier n’est jamais servi par le serveur web : il reste côté API.</p>
+
+  <h3>Peut-on utiliser PostgreSQL ?</h3>
+  <p>Oui. Le module de configuration prévoit une bascule :</p>
+  <pre><code># api/.env
+DB_TYPE=postgres
+DATABASE_URL=postgresql://user:password@localhost:5432/reho
+DB_SSL=false</code></pre>
+  <p>Le reste du code (entités, services, contrôleurs) reste identique. Les types <code>simple-json</code> et <code>simple-enum</code> sont alors traduits par TypeORM vers les types PostgreSQL correspondants.</p>
+</section>
+
+<!-- ================= 06 MODELE ================= -->
+<section class="page" id="s6">
+  <div class="eyebrow">06 — Modèle de données</div>
+  <h2>Cinq tables, trois relations.</h2>
+  <p>Le modèle est volontairement compact : les utilisateurs internes sont séparés des clients ; une réservation relie un client à une chambre ; une chambre appartient à une catégorie.</p>
+
+  <div class="dbmap">
+    <div class="entity">
+      <div class="head">users <span>2 lignes</span></div>
+      <ul>
+        <li>id <span>varchar PK</span></li>
+        <li>email <em>unique</em> <span>varchar</span></li>
+        <li>passwordHash <span>varchar</span></li>
+        <li>firstName <span>varchar</span></li>
+        <li>lastName <span>varchar</span></li>
+        <li>role <span>admin | receptionist</span></li>
+        <li>createdAt <span>datetime</span></li>
+      </ul>
+    </div>
+    <div class="entity">
+      <div class="head">clients <span>13 lignes</span></div>
+      <ul>
+        <li>id <span>varchar PK</span></li>
+        <li>firstName <span>varchar</span></li>
+        <li>lastName <span>varchar</span></li>
+        <li>email <em>unique</em> <span>varchar</span></li>
+        <li>phone <span>varchar</span></li>
+        <li>idDocument <span>varchar</span></li>
+        <li>notes <span>text</span></li>
+        <li>country <span>varchar</span></li>
+        <li>createdAt / updatedAt <span>datetime</span></li>
+      </ul>
+    </div>
+    <div class="entity">
+      <div class="head">room_categories <span>3 lignes</span></div>
+      <ul>
+        <li>id <span>varchar PK</span></li>
+        <li>slug <em>unique</em> <span>varchar</span></li>
+        <li>name <span>varchar</span></li>
+        <li>description <span>text</span></li>
+        <li>image <span>varchar</span></li>
+        <li>sortOrder <span>integer</span></li>
+      </ul>
+    </div>
+    <div class="entity">
+      <div class="head">rooms <span>12 lignes</span></div>
+      <ul>
+        <li>id <span>varchar PK</span></li>
+        <li>number <em>unique</em> <span>varchar</span></li>
+        <li>name <span>varchar</span></li>
+        <li>categoryId <em>FK</em> <span>room_categories</span></li>
+        <li>pricePerNight <span>float</span></li>
+        <li>capacity <span>integer</span></li>
+        <li>size <span>integer</span></li>
+        <li>bed <span>varchar</span></li>
+        <li>description <span>text</span></li>
+        <li>amenities <span>JSON (text)</span></li>
+        <li>photos <span>JSON (text)</span></li>
+        <li>status <span>available | maintenance | hidden</span></li>
+        <li>createdAt <span>datetime</span></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="entity no-break" style="margin-bottom:5mm">
+    <div class="head">bookings <span>16 lignes</span></div>
+    <ul style="display:grid;grid-template-columns:1fr 1fr;column-gap:6mm">
+      <li>id <span>varchar PK</span></li>
+      <li>reference <em>unique</em> <span>varchar</span></li>
+      <li>roomId <em>FK</em> <span>rooms</span></li>
+      <li>clientId <em>FK</em> <span>clients</span></li>
+      <li>checkIn <span>date</span></li>
+      <li>checkOut <span>date</span></li>
+      <li>status <span>confirmed | checked_in | completed | cancelled</span></li>
+      <li>adults <span>integer</span></li>
+      <li>children <span>integer</span></li>
+      <li>total <span>float</span></li>
+      <li>notes <span>text</span></li>
+      <li>createdAt / updatedAt <span>datetime</span></li>
+    </ul>
+  </div>
+
+  <h3>Relations et cardinalités</h3>
+  <table>
+    <thead><tr><th>Relation</th><th>Cardinalité</th><th>Comportement</th></tr></thead>
+    <tbody>
+      <tr><td><code>rooms.categoryId</code> → <code>room_categories.id</code></td><td>Plusieurs chambres pour une catégorie</td><td>Suppression d’une catégorie bloquée si des chambres y sont rattachées (<code>RESTRICT</code>).</td></tr>
+      <tr><td><code>bookings.roomId</code> → <code>rooms.id</code></td><td>Plusieurs réservations pour une chambre</td><td>Suppression d’une chambre bloquée si elle a des réservations (<code>RESTRICT</code>).</td></tr>
+      <tr><td><code>bookings.clientId</code> → <code>clients.id</code></td><td>Plusieurs réservations pour un client</td><td>Suppression d’un client bloquée si des réservations existent (<code>RESTRICT</code>).</td></tr>
+      <tr><td><code>users</code></td><td>Table indépendante</td><td>Comptes internes, sans lien avec les clients de l’hôtel.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Types et contraintes réels (extrait du schéma SQLite)</h3>
+  <pre><code>CREATE TABLE "users" (
+  "id" varchar PRIMARY KEY NOT NULL,
+  "email" varchar NOT NULL,
+  "passwordHash" varchar NOT NULL,
+  "firstName" varchar NOT NULL,
+  "lastName" varchar NOT NULL,
+  "role" varchar CHECK ("role" IN ('admin','receptionist')) NOT NULL DEFAULT ('receptionist'),
+  "createdAt" datetime NOT NULL DEFAULT (datetime('now')),
+  CONSTRAINT "UQ_97672ac88f789774dd47f7c8be3" UNIQUE ("email")
+);
+
+CREATE TABLE "bookings" (
+  "id" varchar PRIMARY KEY NOT NULL,
+  "reference" varchar NOT NULL,
+  "checkIn" date NOT NULL,
+  "checkOut" date NOT NULL,
+  "status" varchar CHECK ("status" IN ('confirmed','checked_in','completed','cancelled'))
+           NOT NULL DEFAULT ('confirmed'),
+  "adults" integer NOT NULL DEFAULT (1),
+  "children" integer NOT NULL DEFAULT (0),
+  "total" float NOT NULL DEFAULT (0),
+  "notes" text NOT NULL DEFAULT (''),
+  "createdAt" datetime NOT NULL DEFAULT (datetime('now')),
+  "updatedAt" datetime NOT NULL DEFAULT (datetime('now')),
+  "roomId" varchar,
+  "clientId" varchar,
+  CONSTRAINT "UQ_d7eca65f0a4d442ec4491f2f804" UNIQUE ("reference"),
+  CONSTRAINT "FK_0172..." FOREIGN KEY ("roomId") REFERENCES "rooms" ("id") ON DELETE RESTRICT,
+  CONSTRAINT "FK_ea20..." FOREIGN KEY ("clientId") REFERENCES "clients" ("id") ON DELETE RESTRICT
+);</code></pre>
+
+  <div class="callout">
+    <p><strong>JSON dans SQLite.</strong> Les champs <code>amenities</code> et <code>photos</code> sont déclarés en <code>simple-json</code> : TypeORM les stocke sous forme de texte JSON dans la colonne, puis les reconvertit en tableaux JavaScript à la lecture. Cela évite trois tables supplémentaires pour des listes simples.</p>
+  </div>
+</section>
+
+<!-- ================= 07 UTILISATEURS ================= -->
+<section class="page" id="s7">
+  <div class="eyebrow">07 — Utilisateurs &amp; données</div>
+  <h2>Qui existe dans la base ?</h2>
+
+  <h3>Les comptes internes (table <code>users</code>)</h3>
+  <p>Deux comptes ont été créés pour faire fonctionner l’hôtel. Ils ne sont plus affichés sur la page de connexion publique.</p>
+  <table>
+    <thead><tr><th>Compte</th><th>Rôle</th><th>Nom</th><th>Mot de passe</th><th>Stockage</th></tr></thead>
+    <tbody>
+      <tr><td><strong>admin@reho.bj</strong></td><td>admin</td><td>Awa Houngbédji</td><td><code>admin1234</code></td><td>Hash bcrypt <code>$2a$10$…</code></td></tr>
+      <tr><td><strong>reception@reho.bj</strong></td><td>receptionist</td><td>Noé Dossou</td><td><code>reception1234</code></td><td>Hash bcrypt <code>$2a$10$…</code></td></tr>
+    </tbody>
+  </table>
+  <p><strong>Les mots de passe ne sont jamais stockés en clair.</strong> La colonne <code>passwordHash</code> contient un hash bcrypt avec un coût de 10. À la connexion, <code>bcrypt.compare()</code> vérifie le mot de passe saisi. Même avec un accès au fichier SQLite, on ne peut pas lire les mots de passe directement.</p>
+
+  <div class="callout warn">
+    <p><strong>À faire avant production :</strong> changer les deux mots de passe par défaut, définir un <code>JWT_SECRET</code> long et aléatoire, et ne pas conserver les identifiants de démonstration dans un document public. Il n’existe pas encore d’écran de gestion des comptes : la création ou la modification d’un utilisateur se fait par script/seed.</p>
+  </div>
+
+  <h3>Les clients de l’hôtel (table <code>clients</code>)</h3>
+  <p>La base contient <strong>13 fiches clients</strong> :</p>
+  <ul>
+    <li><strong>10 clients de démonstration</strong> créés par le seed (Amara Ndiaye, Julien Moreau, Sofia Rossi, Kwame Mensah, Léa Fontaine, Youssef El Amrani, Clara Dubois, Mamadou Diop, Inès Laurent, Thomas Girard).</li>
+    <li><strong>1 client réel</strong> : Yacoubouafissou DIALLO (<code>osiaskinsou@gmail.com</code>), rattaché à la réservation <code>RHO-97BOLY5</code>.</li>
+    <li><strong>2 fiches de test</strong> : Test Conflit et Test Succes, issues des vérifications de réservation. Elles n’ont pas d’impact sur le fonctionnement.</li>
+  </ul>
+
+  <h3>Les réservations (table <code>bookings</code>)</h3>
+  <p><strong>16 réservations</strong> sont présentes au 8 décembre 2026. Répartition par statut :</p>
+  <table>
+    <thead><tr><th>Statut</th><th>Signification</th><th>Nombre</th><th>Montant cumulé</th></tr></thead>
+    <tbody>
+      <tr><td>confirmed</td><td>Confirmée, à venir</td><td>9</td><td>12 645 €</td></tr>
+      <tr><td>checked_in</td><td>Client en séjour</td><td>3</td><td>5 640 €</td></tr>
+      <tr><td>completed</td><td>Séjour terminé</td><td>3</td><td>4 305 €</td></tr>
+      <tr><td>cancelled</td><td>Annulée</td><td>1</td><td>2 460 €</td></tr>
+      <tr><th>Total</th><th></th><th>16</th><th>25 050 €</th></tr>
+    </tbody>
+  </table>
+
+  <h3>Le catalogue (tables <code>room_categories</code> et <code>rooms</code>)</h3>
+  <table>
+    <thead><tr><th>Catégorie</th><th>Chambres</th><th>Prix par nuit</th><th>Capacité</th></tr></thead>
+    <tbody>
+      <tr><td>Chambres Océan (slug <code>ocean</code>)</td><td>101, 102, 103, 104</td><td>240 € à 285 €</td><td>2 à 3 personnes</td></tr>
+      <tr><td>Suites Jardin (slug <code>jardin</code>)</td><td>201, 202, 203, 204</td><td>390 € à 430 €</td><td>3 à 4 personnes</td></tr>
+      <tr><td>Villas ReHo (slug <code>villa</code>)</td><td>301, 302, 303, 304</td><td>690 € à 820 €</td><td>4 à 6 personnes</td></tr>
+    </tbody>
+  </table>
+  <p class="small">La chambre 104 est en statut <code>maintenance</code> : elle n’apparaît pas dans le catalogue public mais reste en base. Les 11 autres sont disponibles.</p>
+
+  <h3>Volume actuel</h3>
+  <div class="kpi">
+    <div><b>2</b><span>utilisateurs</span></div>
+    <div><b>13</b><span>clients</span></div>
+    <div><b>3</b><span>catégories</span></div>
+    <div><b>12</b><span>chambres</span></div>
+    <div><b>16</b><span>réservations</span></div>
+  </div>
+
+  <h3>Références de réservation</h3>
+  <p>Les nouvelles références suivent le format <code>RHO-XXXXXXX</code>. Elles sont générées à partir de l’horodatage en base 36 et de deux caractères aléatoires. Exemple : <code>RHO-Z6B5T53</code>. Les anciennes références <code>ALZ-</code> ont été migrées en <code>RHO-</code> ; la réservation personnelle <code>ALZ-97BOLY5</code> est devenue <code>RHO-97BOLY5</code> sans modification de ses dates, de son client ni de son montant.</p>
+</section>
+
+<!-- ================= 08 GESTION DB ================= -->
+<section class="page" id="s8">
+  <div class="eyebrow">08 — Gestion de la base</div>
+  <h2>Création, seed, migration, sauvegarde.</h2>
+
+  <h3>1. Création automatique</h3>
+  <p>Au premier lancement, TypeORM crée le dossier <code>data</code> et le fichier <code>hotel.sqlite</code>, puis génère les cinq tables à partir des entités. Aucune commande SQL manuelle n’est nécessaire.</p>
+
+  <h3>2. Jeu de démonstration (seed)</h3>
+  <p><code>SeedService</code> s’exécute au démarrage. Il s’arrête immédiatement dans deux cas : <code>SEED=false</code> ou présence d’au moins un utilisateur. Il est donc <strong>idempotent</strong> : relancer l’API ne duplique pas les données.</p>
+  <pre><code>if (process.env.SEED === 'false') return;
+if ((await this.users.count()) > 0) return;
+// création : 2 utilisateurs, 3 catégories, 12 chambres,
+// 10 clients, 14 réservations de démonstration</code></pre>
+  <p>Les mots de passe du seed sont hachés avec <code>bcrypt.hash(..., 10)</code> avant insertion.</p>
+
+  <h3>3. Réservation transactionnelle</h3>
+  <p>La création d’une réservation utilise <code>dataSource.transaction()</code>. Dans la même transaction :</p>
+  <ol>
+    <li>la chambre et le client sont relus ;</li>
+    <li>la capacité est vérifiée ;</li>
+    <li>les réservations qui se chevauchent sont recherchées ;</li>
+    <li>le total est calculé (<code>nuits × prix</code>) ;</li>
+    <li>la réservation est insérée avec une référence unique.</li>
+  </ol>
+  <p>Si une étape échoue, rien n’est écrit. C’est ce qui évite les réservations partielles ou incohérentes.</p>
+
+  <h3>4. Anti-double-réservation</h3>
+  <p>Deux séjours sont en conflit lorsque :</p>
+  <pre><code>nouvelle arrivée &lt; départ existant
+ET
+nouveau départ &gt; arrivée existante</code></pre>
+  <p>Les réservations annulées sont ignorées. Un départ et une arrivée le même jour sont donc autorisés : la chambre peut être relouée le soir même. Le test réel a renvoyé un HTTP 409 avec le message : <em>« Chambre indisponible sur ces dates (réservation RHO-97BOLY5). »</em></p>
+
+  <h3>5. Migration de marque</h3>
+  <p>Le script <code>api/migrate-reho.cjs</code> a renommé sans perte :</p>
+  <ul>
+    <li>les e-mails et noms des comptes internes ;</li>
+    <li>les catégories <em>Villas Alizé</em> → <em>Villas ReHo</em> ;</li>
+    <li>les chambres <em>Villa Alizé 01…04</em> → <em>Villa ReHo 01…04</em> ;</li>
+    <li>les galeries photo, descriptions et équipements ;</li>
+    <li>les références <code>ALZ-</code> → <code>RHO-</code>.</li>
+  </ul>
+  <p>Avant toute modification, il copie la base vers <code>data/hotel.backup-&lt;timestamp&gt;.sqlite</code>. Le script encapsule les changements dans une transaction SQL : en cas d’erreur, tout est annulé.</p>
+
+  <h3>6. Sauvegarde et restauration</h3>
+  <p>La sauvegarde consiste à copier le fichier lorsque l’API est arrêtée (ou via l’API de backup SQLite) :</p>
+  <pre><code># Sauvegarde
+Copy-Item api/data/hotel.sqlite api/data/hotel.backup-$(Get-Date -Format yyyyMMdd-HHmm).sqlite
+
+# Restauration
+Copy-Item api/data/hotel.backup-20261208-0100.sqlite api/data/hotel.sqlite</code></pre>
+  <p>Pour une sauvegarde à chaud fiable, utiliser <code>sqlite3 hotel.sqlite ".backup backup.sqlite"</code> ou la fonction <code>db.backup()</code> de better-sqlite3. Une simple copie fonctionne bien si l’API est arrêtée.</p>
+
+  <h3>7. Consultation SQL utile</h3>
+  <pre><code>-- Toutes les réservations avec client et chambre
+SELECT b.reference, c.firstName || ' ' || c.lastName AS client,
+       r.number, r.name, b.checkIn, b.checkOut, b.status, b.total
+FROM bookings b
+JOIN clients c ON c.id = b.clientId
+JOIN rooms r ON r.id = b.roomId
+ORDER BY b.checkIn DESC;
+
+-- Taux d'occupation d'une nuit donnée
+SELECT COUNT(*) FROM bookings
+WHERE status IN ('confirmed','checked_in')
+  AND checkIn &lt;= '2026-12-08' AND checkOut &gt; '2026-12-08';
+
+-- Chiffre d'affaires par mois
+SELECT substr(checkIn,1,7) AS mois, SUM(total) AS ca
+FROM bookings WHERE status != 'cancelled'
+GROUP BY mois ORDER BY mois;</code></pre>
+
+  <h3>8. Index et performances</h3>
+  <p>Le schéma possède les index automatiques créés par SQLite pour les clés primaires et les contraintes <code>UNIQUE</code> (e-mail utilisateur, e-mail client, numéro de chambre, slug de catégorie, référence de réservation). <strong>Aucun index supplémentaire</strong> n’a été ajouté sur les dates ou les clés étrangères. Pour un volume important, ajouter :</p>
+  <pre><code>CREATE INDEX idx_bookings_room_dates
+  ON bookings(roomId, checkIn, checkOut, status);
+CREATE INDEX idx_bookings_client ON bookings(clientId);</code></pre>
+
+  <h3>9. Limites connues</h3>
+  <ul>
+    <li><code>synchronize: true</code> : à remplacer par des migrations en production.</li>
+    <li>SQLite : parfait pour un établissement, moins adapté à plusieurs instances serveur simultanées ; PostgreSQL est prévu pour cela.</li>
+    <li>Les montants sont des <code>float</code> : pour de la comptabilité stricte, préférer un entier en centimes ou un type <code>decimal</code>.</li>
+    <li>La vérification des dates et de la capacité est applicative, pas une contrainte SQL.</li>
+    <li>Pas de gestion des utilisateurs ni de changement de mot de passe dans l’interface.</li>
+  </ul>
+</section>
+
+<!-- ================= 09 API ================= -->
+<section class="page" id="s9">
+  <div class="eyebrow">09 — API backend</div>
+  <h2>NestJS, modules et endpoints.</h2>
+
+  <h3>Organisation des modules</h3>
+  <table>
+    <thead><tr><th>Module</th><th>Responsabilité</th></tr></thead>
+    <tbody>
+      <tr><td><code>AuthModule</code></td><td>Connexion, signature JWT, stratégie Passport, guards de rôles.</td></tr>
+      <tr><td><code>RoomsModule</code></td><td>Catégories, chambres, CRUD admin, filtres publics.</td></tr>
+      <tr><td><code>ClientsModule</code></td><td>Recherche, création et mise à jour des fiches clients.</td></tr>
+      <tr><td><code>BookingsModule</code></td><td>Réservations, conflits, planning, statuts, tickets.</td></tr>
+      <tr><td><code>AvailabilityModule</code></td><td>Disponibilités publiques par dates et nombre de voyageurs.</td></tr>
+      <tr><td><code>DashboardModule</code></td><td>KPI, prévisions, arrivées, départs, réservations récentes.</td></tr>
+      <tr><td><code>MailModule</code></td><td>Transport SMTP ou aperçu, template HTML, ICS, envoi.</td></tr>
+      <tr><td><code>SeedModule</code></td><td>Jeu de démonstration au premier démarrage.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Endpoints REST</h3>
+  <p>Préfixe global : <code>/api</code>. Les colonnes « Accès » indiquent le guard appliqué.</p>
+  <table>
+    <thead><tr><th>Méthode</th><th>Route</th><th>Accès</th><th>Description</th></tr></thead>
+    <tbody>
+      <tr><td>POST</td><td><code>/auth/login</code></td><td>Public</td><td>Connexion, retourne <code>token</code> + <code>user</code>.</td></tr>
+      <tr><td>GET</td><td><code>/auth/me</code></td><td>JWT</td><td>Utilisateur courant.</td></tr>
+      <tr><td>GET</td><td><code>/rooms/categories</code></td><td>Public</td><td>Catégories triées.</td></tr>
+      <tr><td>GET</td><td><code>/rooms</code></td><td>Public</td><td>Chambres visibles ; <code>?all=true</code> pour l’admin.</td></tr>
+      <tr><td>GET</td><td><code>/rooms/:id</code></td><td>Public</td><td>Détail d’une chambre.</td></tr>
+      <tr><td>POST / PATCH / DELETE</td><td><code>/rooms</code>, <code>/rooms/:id</code></td><td>JWT + admin</td><td>Gestion du catalogue.</td></tr>
+      <tr><td>GET</td><td><code>/availability?checkIn=&amp;checkOut=&amp;guests=</code></td><td>Public</td><td>Disponibilité par chambre, conflits et capacité.</td></tr>
+      <tr><td>POST</td><td><code>/bookings/public</code></td><td>Public</td><td>Réservation client + création de la fiche client + ticket.</td></tr>
+      <tr><td>GET</td><td><code>/bookings</code></td><td>JWT</td><td>Liste filtrable (statut, recherche, dates).</td></tr>
+      <tr><td>GET</td><td><code>/bookings/planning?from=&amp;to=</code></td><td>JWT</td><td>Chambres et séjours sur une période.</td></tr>
+      <tr><td>GET</td><td><code>/bookings/:id</code></td><td>JWT</td><td>Détail d’une réservation.</td></tr>
+      <tr><td>GET</td><td><code>/bookings/:id/ticket?email=</code></td><td>Public contrôlé</td><td>Ticket HTML imprimable ; l’e-mail doit correspondre au client.</td></tr>
+      <tr><td>POST</td><td><code>/bookings/:id/ticket</code></td><td>JWT</td><td>Renvoyer le ticket par e-mail.</td></tr>
+      <tr><td>POST</td><td><code>/bookings</code></td><td>JWT</td><td>Création côté admin.</td></tr>
+      <tr><td>PATCH</td><td><code>/bookings/:id/status</code></td><td>JWT</td><td>Changer uniquement le statut.</td></tr>
+      <tr><td>PATCH</td><td><code>/bookings/:id</code></td><td>JWT</td><td>Modifier dates, chambre, client, notes…</td></tr>
+      <tr><td>DELETE</td><td><code>/bookings/:id</code></td><td>JWT + admin</td><td>Suppression définitive.</td></tr>
+      <tr><td>GET</td><td><code>/clients</code>, <code>/clients/:id</code></td><td>JWT</td><td>Recherche et détail client.</td></tr>
+      <tr><td>POST / PATCH</td><td><code>/clients</code>, <code>/clients/:id</code></td><td>JWT</td><td>Création et modification.</td></tr>
+      <tr><td>DELETE</td><td><code>/clients/:id</code></td><td>JWT + admin</td><td>Suppression si aucune réservation liée.</td></tr>
+      <tr><td>GET</td><td><code>/dashboard/stats</code></td><td>JWT</td><td>KPI et prévisions.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout">
+    <p><strong>Code source.</strong> Les contrôleurs, services, entités et DTO complets sont reproduits et commentés dans l’<strong>annexe A — Code backend annoté</strong>.</p>
+  </div>
+
+  <h3>Authentification</h3>
+  <ol>
+    <li>Le client envoie e-mail + mot de passe à <code>POST /auth/login</code>.</li>
+    <li>NestJS cherche l’utilisateur par e-mail, compare le hash bcrypt.</li>
+    <li>Un JWT est signé avec <code>{ sub, role }</code> et une durée de <strong>12 heures</strong>.</li>
+    <li>Le frontend stocke le jeton dans <code>localStorage</code> et l’envoie en <code>Authorization: Bearer …</code>.</li>
+    <li><code>JwtStrategy</code> recharge l’utilisateur en base à chaque requête protégée.</li>
+    <li><code>RolesGuard</code> vérifie le rôle requis via le décorateur <code>@Roles('admin')</code>.</li>
+  </ol>
+  <pre><code>// Réponse de connexion
+{
+  "token": "eyJhbGciOiJIUzI1NiIs...",
+  "user": {
+    "id": "9ab25cc5-...",
+    "email": "admin@reho.bj",
+    "firstName": "Awa",
+    "lastName": "Houngbédji",
+    "role": "admin"
+  }
+}</code></pre>
+
+  <h3>Validation et erreurs</h3>
+  <p><code>ValidationPipe</code> est configuré avec <code>whitelist: true</code>, <code>transform: true</code> et la conversion implicite des types. Les DTO utilisent class-validator : e-mail valide, dates <code>AAAA-MM-JJ</code>, entiers positifs, statuts autorisés. Les erreurs métier sont renvoyées avec les codes HTTP appropriés : <strong>400</strong> (dates invalides), <strong>401</strong> (identifiants), <strong>404</strong> (ressource/ticket), <strong>409</strong> (conflit de dates ou capacité).</p>
+
+  <h3>Ticket par e-mail</h3>
+  <p>Après chaque création, <code>BookingsService</code> appelle <code>MailService.sendTicket()</code>. Le service :</p>
+  <ul>
+    <li>construit un HTML responsive aux couleurs de ReHo ;</li>
+    <li>génère un fichier <code>.ics</code> joint ;</li>
+    <li>ajoute une version texte de secours ;</li>
+    <li>envoie via SMTP si <code>SMTP_HOST</code> existe ;</li>
+    <li>sinon écrit le HTML et l’ICS dans <code>api/data/outbox</code> ;</li>
+    <li>renvoie <code>{ sent, transport, to, previewPath?, error? }</code>.</li>
+  </ul>
+
+  <div class="callout ok">
+    <p><strong>Résilience.</strong> Si l’envoi échoue, la réservation reste créée. L’admin peut renvoyer le ticket depuis la liste des réservations, et le client peut ouvrir son ticket en ligne avec son e-mail.</p>
+  </div>
+</section>
+
+<!-- ================= 10 FRONTEND ================= -->
+<section class="page" id="s10">
+  <div class="eyebrow">10 — Frontend</div>
+  <h2>React, Vite et un design sur mesure.</h2>
+
+  <h3>Framework et outils</h3>
+  <table>
+    <thead><tr><th>Élément</th><th>Choix</th><th>Détail</th></tr></thead>
+    <tbody>
+      <tr><td>Framework UI</td><td>React 19.3.1</td><td>Composants fonctionnels, hooks, contexte.</td></tr>
+      <tr><td>Bundler / dev server</td><td>Vite 7.3.8</td><td>HMR instantané, build optimisé.</td></tr>
+      <tr><td>Langage</td><td>TypeScript 5.7</td><td>Typage des props, réponses API, formulaires.</td></tr>
+      <tr><td>Styles</td><td>Tailwind CSS 4.3.5</td><td>Thème personnalisé via <code>@theme</code>, classes utilitaires.</td></tr>
+      <tr><td>Routage</td><td>React Router DOM 7.18.7</td><td>Routes publiques, routes protégées, layouts imbriqués.</td></tr>
+      <tr><td>Animations</td><td>Motion 12</td><td>Entrées, révélations, transitions, respect de <code>prefers-reduced-motion</code>.</td></tr>
+      <tr><td>Calendrier</td><td>react-day-picker 9.11.1</td><td>Sélection d’arrivée et de départ, dates bloquées.</td></tr>
+      <tr><td>Dates</td><td>date-fns 4.4.0</td><td>Formatage français, calcul des nuits.</td></tr>
+      <tr><td>Icônes</td><td>lucide-react 0.468</td><td>Icônes fines et cohérentes.</td></tr>
+      <tr><td>Défilement</td><td>Lenis 1.3.29</td><td>Scroll fluide sur le site public.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout">
+    <p><strong>Code source.</strong> Le routeur, le client API, le contexte d’authentification, la page de réservation et le thème complet sont reproduits et commentés dans l’<strong>annexe B — Code frontend annoté</strong>.</p>
+  </div>
+
+  <h3>Routes</h3>
+  <table>
+    <thead><tr><th>URL</th><th>Écran</th><th>Accès</th></tr></thead>
+    <tbody>
+      <tr><td><code>/</code></td><td>Accueil : hero, recherche, catégories, maison, expériences, CTA, newsletter.</td><td>Public</td></tr>
+      <tr><td><code>/chambres</code></td><td>Catalogue filtrable par catégorie, dates et voyageurs.</td><td>Public</td></tr>
+      <tr><td><code>/chambres/:id</code></td><td>Détail : galerie, équipements, calendrier, total, disponibilité.</td><td>Public</td></tr>
+      <tr><td><code>/reserver</code></td><td>Formulaire de réservation.</td><td>Public</td></tr>
+      <tr><td><code>/confirmation</code></td><td>Confirmation, ticket, ajout au calendrier.</td><td>Public</td></tr>
+      <tr><td><code>/hotel</code></td><td>Connexion à l’espace hôtel.</td><td>Public</td></tr>
+      <tr><td><code>/hotel/admin</code></td><td>Tableau de bord.</td><td>Protégé</td></tr>
+      <tr><td><code>/hotel/admin/planning</code></td><td>Planning mensuel par chambre.</td><td>Protégé</td></tr>
+      <tr><td><code>/hotel/admin/reservations</code></td><td>Liste, création, édition, statuts, renvoi de ticket.</td><td>Protégé</td></tr>
+      <tr><td><code>/hotel/admin/disponibilites</code></td><td>Recherche de disponibilités.</td><td>Protégé</td></tr>
+      <tr><td><code>/hotel/admin/chambres</code></td><td>Gestion du catalogue.</td><td>Protégé</td></tr>
+      <tr><td><code>/hotel/admin/clients</code></td><td>Fiches clients.</td><td>Protégé</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Composants principaux</h3>
+  <div class="grid2">
+    <div class="card">
+      <h4>Structure</h4>
+      <ul>
+        <li><code>SiteLayout</code> : navigation, menu mobile, footer, newsletter.</li>
+        <li><code>AdminLayout</code> : sidebar, profil, navigation admin.</li>
+        <li><code>ProtectedRoute</code> : redirection vers <code>/hotel</code> si non connecté.</li>
+        <li><code>Preloader</code> : écran d’ouverture.</li>
+        <li><code>SmoothScroll</code> : Lenis.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>UI &amp; contenu</h4>
+      <ul>
+        <li><code>Reveal</code> / <code>RevealImage</code> : apparitions au scroll.</li>
+        <li><code>RoomCard</code> : carte chambre.</li>
+        <li><code>Marquee</code> : bandeau défilant.</li>
+        <li><code>Toast</code> : notifications.</li>
+        <li><code>ui.tsx</code> : Modal, Field, ErrorNote, EmptyState, Spinner, StatusBadge, ConfirmDialog.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>État et données</h3>
+  <ul>
+    <li><strong>AuthContext</strong> : utilisateur courant, connexion, déconnexion, restauration de session via <code>/auth/me</code>.</li>
+    <li><strong>ToastProvider</strong> : messages de succès/erreur.</li>
+    <li><strong>État local</strong> : les pages chargent leurs données avec <code>useEffect</code> et les conservent dans <code>useState</code>.</li>
+    <li><strong>localStorage</strong> : clés <code>reho.token</code> et <code>reho.user</code>.</li>
+    <li><strong>Client API</strong> : <code>web/src/lib/api.ts</code>, ajoute le jeton, normalise les erreurs, vide la session sur 401.</li>
+  </ul>
+
+  <h3>Design system</h3>
+  <table>
+    <thead><tr><th>Élément</th><th>Valeur</th></tr></thead>
+    <tbody>
+      <tr><td>Typographie titre</td><td>Fraunces (serif éditorial)</td></tr>
+      <tr><td>Typographie texte</td><td>Manrope (sans-serif)</td></tr>
+      <tr><td>Ivoire / papier</td><td><code>#f5efe6</code> / <code>#fbf8f2</code></td></tr>
+      <tr><td>Encre / cendre</td><td><code>#14110f</code> / <code>#6e675f</code></td></tr>
+      <tr><td>Laiton</td><td><code>#b08d57</code></td></tr>
+      <tr><td>Nuit / mer</td><td><code>#10241e</code> / <code>#3d6a5d</code></td></tr>
+      <tr><td>Terracotta</td><td><code>#a4543a</code></td></tr>
+    </tbody>
+  </table>
+  <p>Le site utilise une grille large (1360 px), des bordures fines, des images plein cadre et des transitions sobres. L’admin reprend la même palette avec une densité plus fonctionnelle : tableaux, badges de statut, modales et formulaires.</p>
+</section>
+
+<!-- ================= 11 FLUX ================= -->
+<section class="page" id="s11">
+  <div class="eyebrow">11 — Flux fonctionnels</div>
+  <h2>Du clic à la confirmation.</h2>
+
+  <h3>Parcours de réservation</h3>
+  <div class="flow">
+    <div><b>1</b>Choix des dates<br>et voyageurs</div>
+    <div class="arrow">→</div>
+    <div><b>2</b>Vérification<br><code>/availability</code></div>
+    <div class="arrow">→</div>
+    <div><b>3</b>Formulaire<br>client</div>
+    <div class="arrow">→</div>
+    <div><b>4</b>Création<br>transactionnelle</div>
+    <div class="arrow">→</div>
+    <div><b>5</b>Ticket +<br>confirmation</div>
+  </div>
+  <ol>
+    <li>Le visiteur choisit une chambre et des dates. Le calendrier empêche une date de départ antérieure à l’arrivée.</li>
+    <li>Le frontend interroge <code>GET /availability</code> : la réponse indique les chambres libres, la capacité et les conflits éventuels.</li>
+    <li>Le visiteur saisit prénom, nom, e-mail, téléphone, pays et notes.</li>
+    <li><code>POST /bookings/public</code> retrouve ou crée la fiche client, puis crée la réservation dans une transaction. Les règles de capacité, de dates et de chevauchement sont appliquées.</li>
+    <li>Un ticket HTML + ICS est généré et envoyé (ou déposé dans l’outbox). La page <code>/confirmation</code> affiche la référence, le total, le bouton « Voir mon ticket » et l’ajout au calendrier.</li>
+  </ol>
+
+  <h3>Parcours de connexion admin</h3>
+  <ol>
+    <li><code>/hotel</code> affiche le formulaire, sans identifiants préremplis.</li>
+    <li>Le frontend appelle <code>/auth/login</code>, stocke le jeton et redirige vers <code>/hotel/admin</code>.</li>
+    <li><code>ProtectedRoute</code> bloque l’accès aux écrans admin sans jeton valide.</li>
+    <li>Au rechargement, <code>AuthContext</code> appelle <code>/auth/me</code> pour vérifier la session.</li>
+    <li>La déconnexion supprime les clés <code>reho.token</code> et <code>reho.user</code>.</li>
+  </ol>
+
+  <h3>Parcours d’un séjour dans l’admin</h3>
+  <table>
+    <thead><tr><th>Statut</th><th>Action</th><th>Effet</th></tr></thead>
+    <tbody>
+      <tr><td><code>confirmed</code></td><td>Enregistrer l’arrivée</td><td>Passe en <code>checked_in</code>, la chambre reste bloquée.</td></tr>
+      <tr><td><code>checked_in</code></td><td>Enregistrer le départ</td><td>Passe en <code>completed</code>, la chambre se libère pour la nuit suivante.</td></tr>
+      <tr><td><code>confirmed</code> / <code>checked_in</code></td><td>Annuler</td><td>Passe en <code>cancelled</code>, n’entre plus dans les conflits.</td></tr>
+      <tr><td>—</td><td>Modifier</td><td>Recalcule le total et revérifie les conflits si les dates ou la chambre changent.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Planning</h3>
+  <p>Le planning affiche une ligne par chambre et une colonne par jour. Chaque réservation non annulée est positionnée sur ses nuits. La correction apportée force <code>gridRow: 1</code> sur les cellules de jour et le libellé de chambre, ce qui supprime la rangée vide qui apparaissait auparavant.</p>
+
+  <h3>Tableau de bord</h3>
+  <p>Les indicateurs sont calculés côté API : taux d’occupation du soir, chambres libres, clients en séjour, arrivées et départs du jour, chiffre d’affaires du mois, prix moyen (ADR), nuits vendues, prévision sur sept jours et répartition des statuts.</p>
+</section>
+
+<!-- ================= 12 SECURITE ================= -->
+<section class="page" id="s12">
+  <div class="eyebrow">12 — Sécurité</div>
+  <h2>Ce qui protège le système.</h2>
+
+  <table>
+    <thead><tr><th>Mesure</th><th>Mise en œuvre</th></tr></thead>
+    <tbody>
+      <tr><td>Mots de passe</td><td>Hash bcrypt avec coût 10 ; jamais de mot de passe en clair en base ni dans les réponses API.</td></tr>
+      <tr><td>Sessions</td><td>JWT signé, expiration 12 h, en-tête <code>Authorization: Bearer</code>.</td></tr>
+      <tr><td>Rôles</td><td><code>admin</code> et <code>receptionist</code> ; suppression réservée à l’admin.</td></tr>
+      <tr><td>Validation</td><td><code>ValidationPipe</code> global, <code>whitelist</code>, DTO class-validator, dates et statuts contrôlés.</td></tr>
+      <tr><td>Injection SQL</td><td>Requêtes TypeORM paramétrées ; aucune concaténation de valeurs utilisateur.</td></tr>
+      <tr><td>Intégrité</td><td>Clés étrangères <code>RESTRICT</code>, unicité e-mail/référence/numéro, transactions.</td></tr>
+      <tr><td>CORS</td><td>Origines limitées à <code>http://localhost:5173</code> et <code>http://127.0.0.1:5173</code>.</td></tr>
+      <tr><td>Fichier de base</td><td>Hors du dossier public ; non exposé par Vite.</td></tr>
+      <tr><td>Ticket public</td><td>L’accès exige l’e-mail exact du client en plus de l’identifiant de réservation.</td></tr>
+      <tr><td>Secrets</td><td>SMTP et JWT dans <code>.env</code>, non versionné.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Points à renforcer avant mise en production</h3>
+  <ul>
+    <li><strong>Changer les mots de passe par défaut</strong> et le <code>JWT_SECRET</code> de développement.</li>
+    <li><strong>Passer en HTTPS</strong> derrière un reverse proxy (Nginx, Caddy, Traefik).</li>
+    <li><strong>Limiter les tentatives de connexion</strong> (rate limiting) et ajouter un verrouillage progressif.</li>
+    <li><strong>Sécuriser le lien du ticket</strong> : l’e-mail seul est un secret faible. Un jeton signé ou un code à usage unique serait préférable.</li>
+    <li><strong>Ajouter une politique de sauvegarde</strong> chiffrée et testée régulièrement.</li>
+    <li><strong>Désactiver <code>synchronize</code></strong> et utiliser des migrations versionnées.</li>
+    <li><strong>Journaliser</strong> les actions sensibles (suppression, changement de statut, renvoi de ticket).</li>
+  </ul>
+
+  <div class="callout warn">
+    <p><strong>Données personnelles.</strong> La base contient des noms, e-mails, téléphones et documents d’identité. Prévoyez une politique de conservation, un droit d’accès et de suppression, et un accès restreint au fichier SQLite et aux sauvegardes.</p>
+  </div>
+</section>
+
+<!-- ================= 13 TESTS ================= -->
+<section class="page" id="s13">
+  <div class="eyebrow">13 — Tests &amp; validation</div>
+  <h2>Ce qui a été vérifié.</h2>
+
+  <table>
+    <thead><tr><th>Vérification</th><th>Résultat</th></tr></thead>
+    <tbody>
+      <tr><td>Compilation TypeScript API (<code>tsc --noEmit</code>)</td><td>OK</td></tr>
+      <tr><td>Compilation TypeScript frontend</td><td>OK</td></tr>
+      <tr><td><code>npm run build</code> API (Nest)</td><td>OK</td></tr>
+      <tr><td><code>npm run build</code> frontend (Vite)</td><td>OK — 2 962 modules transformés</td></tr>
+      <tr><td>Connexion <code>admin@reho.bj</code></td><td>OK — jeton retourné</td></tr>
+      <tr><td>Chargement des chambres publiques</td><td>OK — 11 chambres visibles (104 en maintenance)</td></tr>
+      <tr><td>Diversité des photos</td><td>OK — 33 photos uniques pour 11 chambres, 3 par chambre</td></tr>
+      <tr><td>Création d’une réservation publique</td><td>OK — référence <code>RHO-…</code>, total calculé</td></tr>
+      <tr><td>Génération du ticket</td><td>OK — HTML + ICS dans l’outbox</td></tr>
+      <tr><td>Ticket public avec bon e-mail</td><td>OK — HTTP 200, <code>text/html</code></td></tr>
+      <tr><td>Ticket public avec mauvais e-mail</td><td>OK — HTTP 404</td></tr>
+      <tr><td>Renvoi du ticket (admin)</td><td>OK — HTTP 201, statut preview</td></tr>
+      <tr><td>Conflit de dates</td><td>OK — HTTP 409 avec référence en conflit</td></tr>
+      <tr><td>Conservation de <code>RHO-97BOLY5</code></td><td>OK — dates, client et montant inchangés</td></tr>
+      <tr><td>Planning</td><td>OK — une seule rangée par chambre</td></tr>
+      <tr><td>Connexion sans identifiants affichés</td><td>OK — champs vides, aucun compte de démo visible</td></tr>
+      <tr><td>Responsive et rendu visuel</td><td>OK — captures desktop vérifiées</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Captures de contrôle</h3>
+  <p class="small">Les captures sont enregistrées dans <code>tools/shots/</code> et intégrées en annexe.</p>
+
+  <div class="callout">
+    <p><strong>Automatisation.</strong> Il n’existe pas encore de suite de tests unitaires ou end-to-end (Jest/Playwright). Les validations ci-dessus ont été réalisées par appels API réels, scripts Node et captures navigateur. Une suite automatisée est recommandée avant les évolutions futures.</p>
+  </div>
+</section>
+
+<!-- ================= 14 EXPLOITATION ================= -->
+<section class="page" id="s14">
+  <div class="eyebrow">14 — Exploitation</div>
+  <h2>Installer, configurer, déployer.</h2>
+
+  <h3>Variables d’environnement</h3>
+  <table>
+    <thead><tr><th>Variable</th><th>Défaut</th><th>Rôle</th></tr></thead>
+    <tbody>
+      <tr><td><code>PORT</code></td><td>3001</td><td>Port de l’API.</td></tr>
+      <tr><td><code>DB_TYPE</code></td><td>sqlite</td><td><code>postgres</code> pour basculer sur PostgreSQL.</td></tr>
+      <tr><td><code>DATABASE_URL</code></td><td>—</td><td>URL PostgreSQL si utilisée.</td></tr>
+      <tr><td><code>DB_SSL</code></td><td>false</td><td>SSL PostgreSQL.</td></tr>
+      <tr><td><code>SEED</code></td><td>true</td><td><code>false</code> pour désactiver le jeu de démonstration.</td></tr>
+      <tr><td><code>JWT_SECRET</code></td><td>dev</td><td>Secret de signature ; à changer absolument.</td></tr>
+      <tr><td><code>SMTP_HOST</code></td><td>—</td><td>Serveur SMTP ; sans lui, mode aperçu.</td></tr>
+      <tr><td><code>SMTP_PORT</code></td><td>587</td><td>Port SMTP.</td></tr>
+      <tr><td><code>SMTP_SECURE</code></td><td>auto</td><td><code>true</code> pour le port 465.</td></tr>
+      <tr><td><code>SMTP_USER</code> / <code>SMTP_PASS</code></td><td>—</td><td>Identifiants SMTP.</td></tr>
+      <tr><td><code>MAIL_FROM</code></td><td>ReHo &lt;reservation@reho.bj&gt;</td><td>Expéditeur.</td></tr>
+      <tr><td><code>MAIL_BCC</code></td><td>—</td><td>Copie cachée optionnelle.</td></tr>
+      <tr><td><code>PUBLIC_WEB_URL</code></td><td>http://localhost:5173</td><td>Lien du site dans l’e-mail.</td></tr>
+      <tr><td><code>PUBLIC_API_URL</code></td><td>http://localhost:3001/api</td><td>Lien du ticket dans l’e-mail.</td></tr>
+      <tr><td><code>VITE_API_URL</code></td><td>http://localhost:3001/api</td><td>URL de l’API côté frontend.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Production</h3>
+  <pre><code># API
+cd api
+npm run build
+npm run start:prod
+
+# Frontend
+cd web
+npm run build
+# servir web/dist derrière Nginx/Caddy
+# proxy /api vers http://localhost:3001</code></pre>
+
+  <h3>Build frontend mesuré</h3>
+  <pre><code>dist/index.html                 1.05 kB  (gzip 0.56 kB)
+dist/assets/index-*.css        74.37 kB  (gzip 12.88 kB)
+dist/assets/index-*.js        633.72 kB  (gzip 193.41 kB)</code></pre>
+  <p class="small">Vite signale un chunk JavaScript supérieur à 500 kB. Ce n’est pas bloquant ; une découpe par route (<code>manualChunks</code> ou imports dynamiques) réduirait le chargement initial.</p>
+
+  <h3>Checklist de mise en ligne</h3>
+  <ul class="two-col">
+    <li>Mots de passe admin/réception changés</li>
+    <li><code>JWT_SECRET</code> fort et unique</li>
+    <li><code>.env</code> non versionné</li>
+    <li>SMTP réel testé</li>
+    <li>HTTPS activé</li>
+    <li>Sauvegarde planifiée</li>
+    <li><code>synchronize</code> désactivé</li>
+    <li>Logs et supervision</li>
+    <li>Nom de domaine et e-mails SPF/DKIM</li>
+    <li>Test de réservation de bout en bout</li>
+  </ul>
+
+  <h3>Dépannage</h3>
+  <table>
+    <thead><tr><th>Symptôme</th><th>Cause probable</th><th>Solution</th></tr></thead>
+    <tbody>
+      <tr><td>« Impossible de joindre le serveur »</td><td>API arrêtée ou mauvais port</td><td>Lancer <code>npm run start:dev</code> dans <code>api</code>, vérifier <code>VITE_API_URL</code>.</td></tr>
+      <tr><td>Aucun e-mail reçu</td><td>SMTP non configuré</td><td>Le ticket est dans <code>api/data/outbox</code> ; renseigner <code>SMTP_HOST</code>.</td></tr>
+      <tr><td>Erreur 401</td><td>Jeton expiré (12 h)</td><td>Se reconnecter.</td></tr>
+      <tr><td>Erreur 409</td><td>Dates déjà réservées ou capacité dépassée</td><td>Choisir d’autres dates ou une autre chambre.</td></tr>
+      <tr><td>Base vide</td><td>Seed désactivé</td><td>Mettre <code>SEED=true</code> ou restaurer une sauvegarde.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ================= 15 ANNEXES ================= -->
+<section class="page" id="s15">
+  <div class="eyebrow">15 — Annexes</div>
+  <h2>Questions fréquentes sur la base.</h2>
+
+  <h3>Quel logiciel a servi à créer la base ?</h3>
+  <p><strong>SQLite</strong>, via le pilote <strong>better-sqlite3</strong>, avec <strong>TypeORM</strong> pour générer les tables. Aucun logiciel graphique (phpMyAdmin, MySQL Workbench, pgAdmin…) n’a été nécessaire. Le fichier est créé par l’API elle-même au premier démarrage.</p>
+
+  <h3>Est-ce un serveur de base de données ?</h3>
+  <p>Non. SQLite est embarqué : il n’y a pas de service à démarrer séparément, pas de port 3306 ou 5432, pas d’utilisateur MySQL. L’API ouvre directement le fichier <code>hotel.sqlite</code>.</p>
+
+  <h3>Où se trouve la base et comment l’ouvrir ?</h3>
+  <p>Dans <code>api/data/hotel.sqlite</code>. Pour l’explorer, ouvrir ce fichier avec DB Browser for SQLite, DBeaver, SQLiteStudio ou TablePlus. En ligne de commande : <code>sqlite3 api/data/hotel.sqlite</code>.</p>
+
+  <h3>Quels utilisateurs ont été créés ?</h3>
+  <p>Deux comptes internes dans la table <code>users</code> : <strong>admin@reho.bj</strong> (rôle admin, Awa Houngbédji) et <strong>reception@reho.bj</strong> (rôle receptionist, Noé Dossou). Les mots de passe sont <code>admin1234</code> et <code>reception1234</code>, stockés uniquement sous forme de hash bcrypt. Les clients de l’hôtel sont dans une table séparée, <code>clients</code>, et ne peuvent pas se connecter à l’administration.</p>
+
+  <h3>Peut-on ajouter un utilisateur ?</h3>
+  <p>Oui, mais il n’existe pas encore d’écran dédié. Deux méthodes : compléter le seed avant le premier lancement, ou insérer un utilisateur avec un hash bcrypt généré par un petit script Node. Il faudra prévoir un endpoint et un écran si la gestion des comptes devient fréquente.</p>
+
+  <h3>Comment changer un mot de passe ?</h3>
+  <p>Générer un hash avec <code>bcrypt.hash('nouveau-mot-de-passe', 10)</code>, puis mettre à jour la colonne <code>passwordHash</code> de l’utilisateur. Aucun mot de passe en clair ne doit être stocké.</p>
+
+  <h3>Les données sont-elles perdues si on redémarre ?</h3>
+  <p>Non. Le fichier SQLite persiste sur le disque. Le seed ne s’exécute que si la table <code>users</code> est vide, donc un redémarrage ne réinsère rien et ne supprime rien.</p>
+
+  <h3>Comment sauvegarder ?</h3>
+  <p>Copier <code>api/data/hotel.sqlite</code> (API arrêtée) ou utiliser <code>sqlite3 hotel.sqlite ".backup backup.sqlite"</code>. Le script de migration crée automatiquement une copie avant de modifier la base.</p>
+
+  <h3>Comment restaurer ?</h3>
+  <p>Arrêter l’API, remplacer <code>hotel.sqlite</code> par la sauvegarde, redémarrer. Conserver les sauvegardes dans un emplacement chiffré, hors du dossier de l’application.</p>
+
+  <h3>Comment sont gérées les relations ?</h3>
+  <p>Par clés étrangères SQL : <code>rooms.categoryId</code>, <code>bookings.roomId</code>, <code>bookings.clientId</code>. La suppression d’un parent référencé est bloquée par <code>ON DELETE RESTRICT</code>. Il faut d’abord supprimer ou réaffecter les enfants.</p>
+
+  <h3>Comment éviter deux réservations sur la même chambre ?</h3>
+  <p>La règle est appliquée dans une transaction : on cherche toute réservation non annulée dont l’intervalle chevauche le nouveau. La condition est <code>nouvelle arrivée &lt; départ existant ET nouveau départ &gt; arrivée existante</code>. Un départ/arrivée le même jour est autorisé. En cas de conflit, l’API renvoie HTTP 409.</p>
+
+  <h3>La règle est-elle garantie par la base elle-même ?</h3>
+  <p>Pas par une contrainte SQL d’exclusion. Elle est garantie par le service applicatif et la transaction. Pour une concurrence très élevée, ajouter une contrainte d’exclusion PostgreSQL ou un verrou explicite. Pour un hôtel avec quelques postes, le fonctionnement actuel est suffisant.</p>
+
+  <h3>Quels sont les statuts et leur signification ?</h3>
+  <p><code>confirmed</code> (confirmée, à venir), <code>checked_in</code> (client en séjour), <code>completed</code> (séjour terminé), <code>cancelled</code> (annulée). Les statuts sont contraints par un <code>CHECK</code> SQLite. Seuls <code>confirmed</code> et <code>checked_in</code> bloquent les dates.</p>
+
+  <h3>Comment est calculé le total ?</h3>
+  <p><code>nombre de nuits × prix par nuit de la chambre</code>, arrondi implicitement par le type <code>float</code>. Le total est stocké dans <code>bookings.total</code>. Il est recalculé si les dates ou la chambre changent.</p>
+
+  <h3>Pourquoi les prix sont-ils en euros ?</h3>
+  <p>Ce choix vient du catalogue existant. Le Bénin utilise le franc CFA, mais aucun changement de devise n’avait été demandé. Le formateur monétaire est centralisé dans <code>format.ts</code> et le template de ticket : une bascule en XOF est simple à réaliser.</p>
+
+  <h3>Comment sont stockées les photos et les équipements ?</h3>
+  <p>Dans les colonnes <code>photos</code> et <code>amenities</code> de la table <code>rooms</code>, au format JSON texte. TypeORM les convertit automatiquement en tableaux. Les images elles-mêmes sont des URL externes (Unsplash) et ne sont pas stockées dans la base.</p>
+
+  <h3>Combien d’images et sont-elles variées ?</h3>
+  <p>Chaque chambre possède une galerie de trois photos distinctes, soit 36 visuels pour les 12 chambres. Neuf visuels supplémentaires habillent l’accueil, les catégories et les ambiances. Aucune chambre ne réutilise la galerie d’une autre.</p>
+
+  <h3>Y a-t-il des index ?</h3>
+  <p>Les index automatiques des clés primaires et des contraintes <code>UNIQUE</code> existent. Aucun index métier supplémentaire n’a été créé. Pour la production, ajouter un index sur <code>(roomId, checkIn, checkOut, status)</code> et sur <code>clientId</code>.</p>
+
+  <h3>Quelle est la taille de la base ?</h3>
+  <p>Environ 84 Ko pour 2 utilisateurs, 13 clients, 3 catégories, 12 chambres et 16 réservations. SQLite reste très compact ; la croissance dépendra surtout des réservations et des clients.</p>
+
+  <h3>Peut-on passer à PostgreSQL ?</h3>
+  <p>Oui, sans réécrire les services : définir <code>DB_TYPE=postgres</code> et <code>DATABASE_URL</code>, installer PostgreSQL, puis démarrer l’API. TypeORM adaptera le schéma. Prévoir une migration des données existantes si l’on veut conserver l’historique.</p>
+
+  <h3>La base est-elle accessible depuis Internet ?</h3>
+  <p>Non. Seule l’API expose des routes HTTP. Le fichier SQLite reste sur le serveur. En production, le dossier <code>api/data</code> doit être protégé et inclus dans les sauvegardes, jamais servi par Nginx.</p>
+
+  <h3>Que se passe-t-il si l’envoi d’e-mail échoue ?</h3>
+  <p>La réservation est conservée. Le service renvoie <code>transport: "error"</code> avec le message. L’admin peut cliquer sur l’icône e-mail pour renvoyer le ticket. En l’absence de SMTP, le ticket est écrit dans l’outbox.</p>
+
+  <h3>Comment vérifier l’intégrité de la base ?</h3>
+  <pre><code>sqlite3 api/data/hotel.sqlite "PRAGMA integrity_check;"
+sqlite3 api/data/hotel.sqlite "PRAGMA foreign_key_check;"</code></pre>
+  <p>Les deux commandes doivent renvoyer <code>ok</code> et aucune violation de clé étrangère.</p>
+</section>
+
+<!-- ================= ANNEXE A — CODE BACKEND ================= -->
+<section class="page" id="annexeA">
+  <div class="eyebrow">Annexe A — Code backend</div>
+  <h2>Le backend, ligne par ligne.</h2>
+  <p>Tous les extraits ci-dessous proviennent du code livré dans <code>api/src</code>. Les commentaires en fin de ligne ont été ajoutés pour expliquer le rôle de chaque bloc ; le code lui-même est celui qui s’exécute en production.</p>
+
+  <h3>A.1 — Point d’entrée et configuration</h3>
+  <p><code>main.ts</code> crée l’application NestJS, applique le préfixe <code>/api</code>, ouvre le CORS au frontend local et installe la validation globale.</p>
+  <pre><code>// api/src/main.ts
+import 'reflect-metadata';
+import 'dotenv/config';                 // charge api/.env s'il existe
+import { NestFactory } from '@nestjs/core';
+import { ValidationPipe } from '@nestjs/common';
+import { AppModule } from './app.module';
+
+async function bootstrap() {
+  const app = await NestFactory.create(AppModule);
+  app.setGlobalPrefix('api');           // toutes les routes : /api/...
+  app.enableCors({
+    origin: ['http://localhost:5173', 'http://127.0.0.1:5173'],
+    credentials: true,
+  });
+  app.useGlobalPipes(
+    new ValidationPipe({
+      whitelist: true,                  // ignore les champs non déclarés
+      transform: true,                  // convertit "2" en 2
+      transformOptions: { enableImplicitConversion: true },
+    }),
+  );
+  const port = process.env.PORT ? Number(process.env.PORT) : 3001;
+  await app.listen(port);
+  console.log(`ReHo API -> http://localhost:${port}/api`);
+}
+bootstrap();</code></pre>
+
+  <p><code>app.module.ts</code> choisit le moteur de base de données et déclare les sept modules métier. C’est ici que TypeORM reçoit le chemin du fichier SQLite et l’ordre de synchroniser le schéma.</p>
+  <pre><code>// api/src/app.module.ts
+import { Module } from '@nestjs/common';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { join } from 'path';
+import { mkdirSync } from 'fs';
+import { AuthModule } from './auth/auth.module';
+import { RoomsModule } from './rooms/rooms.module';
+import { ClientsModule } from './clients/clients.module';
+import { BookingsModule } from './bookings/bookings.module';
+import { AvailabilityModule } from './availability/availability.module';
+import { DashboardModule } from './dashboard/dashboard.module';
+import { SeedModule } from './seed/seed.module';
+
+const usePostgres = process.env.DB_TYPE === 'postgres';
+mkdirSync(join(process.cwd(), 'data'), { recursive: true });
+
+@Module({
+  imports: [
+    TypeOrmModule.forRoot(
+      usePostgres
+        ? {
+            type: 'postgres',
+            url: process.env.DATABASE_URL,
+            autoLoadEntities: true,
+            synchronize: true,
+            ssl: process.env.DB_SSL === 'true'
+              ? { rejectUnauthorized: false }
+              : false,
+          }
+        : {
+            type: 'better-sqlite3',
+            database: join(process.cwd(), 'data', 'hotel.sqlite'),
+            autoLoadEntities: true,
+            synchronize: true,   // TypeORM crée et met à jour les tables
+          },
+    ),
+    AuthModule,
+    RoomsModule,
+    ClientsModule,
+    BookingsModule,
+    AvailabilityModule,
+    DashboardModule,
+    SeedModule,
+  ],
+})
+export class AppModule {}</code></pre>
+
+  <div class="callout">
+    <p><strong>Lecture.</strong> <code>autoLoadEntities: true</code> fait découvrir toutes les entités enregistrées par les modules. <code>synchronize: true</code> compare les entités au fichier SQLite et crée les tables, colonnes et index manquants au démarrage. C’est ce mécanisme qui a créé la base sans outil graphique.</p>
+  </div>
+</section>
+
+<section>
+  <div class="eyebrow">Annexe A — Entités</div>
+  <h2>A.2 — Les entités TypeORM.</h2>
+  <p>Chaque classe ci-dessous produit une table. Les décorateurs <code>@Entity</code>, <code>@Column</code>, <code>@ManyToOne</code> et <code>@OneToMany</code> sont la seule définition du schéma : il n’existe aucun fichier SQL écrit à la main.</p>
+
+  <h3>Utilisateurs internes</h3>
+  <pre><code>// api/src/users/user.entity.ts
+import {
+  Column,
+  CreateDateColumn,
+  Entity,
+  PrimaryGeneratedColumn,
+} from 'typeorm';
+
+export type UserRole = 'admin' | 'receptionist';
+
+@Entity('users')
+export class User {
+  @PrimaryGeneratedColumn('uuid')
+  id: string;
+
+  @Column({ unique: true })
+  email: string;
+
+  @Column()
+  passwordHash: string;
+
+  @Column()
+  firstName: string;
+
+  @Column()
+  lastName: string;
+
+  @Column({ type: 'simple-enum', enum: ['admin', 'receptionist'], default: 'receptionist' })
+  role: UserRole;
+
+  @CreateDateColumn()
+  createdAt: Date;
+}</code></pre>
+
+  <h3>Clients de l’hôtel</h3>
+  <pre><code>// api/src/clients/client.entity.ts
+@Entity('clients')
+export class Client {
+  @PrimaryGeneratedColumn('uuid')
+  id: string;
+
+  @Column()
+  firstName: string;
+
+  @Column()
+  lastName: string;
+
+  @Column({ unique: true })
+  email: string;
+
+  @Column({ default: '' })
+  phone: string;
+
+  @Column({ default: '' })
+  idDocument: string;
+
+  @Column({ type: 'text', default: '' })
+  notes: string;
+
+  @Column({ default: 'France' })
+  country: string;
+
+  @OneToMany(() => Booking, (booking) => booking.client)
+  bookings: Booking[];
+
+  @CreateDateColumn()
+  createdAt: Date;
+
+  @UpdateDateColumn()
+  updatedAt: Date;
+}</code></pre>
+</section>
+
+<section>
+  <div class="eyebrow">Annexe A — Entités</div>
+  <h2>Chambres, catégories et réservations.</h2>
+
+  <h3>Catégories et chambres</h3>
+  <pre><code>// api/src/rooms/room.entity.ts
+export type RoomStatus = 'available' | 'maintenance' | 'hidden';
+
+@Entity('room_categories')
+export class RoomCategory {
+  @PrimaryGeneratedColumn('uuid')
+  id: string;
+
+  @Column({ unique: true })
+  slug: string;
+
+  @Column()
+  name: string;
+
+  @Column({ type: 'text' })
+  description: string;
+
+  @Column()
+  image: string;
+
+  @Column({ default: 0 })
+  sortOrder: number;
+
+  @OneToMany(() => Room, (room) => room.category)
+  rooms: Room[];
+}
+
+@Entity('rooms')
+export class Room {
+  @PrimaryGeneratedColumn('uuid')
+  id: string;
+
+  @Column({ unique: true })
+  number: string;
+
+  @Column()
+  name: string;
+
+  @ManyToOne(() => RoomCategory, (category) => category.rooms, {
+    eager: true,
+    onDelete: 'RESTRICT',
+  })
+  category: RoomCategory;
+
+  @Column({ type: 'float' })
+  pricePerNight: number;
+
+  @Column()
+  capacity: number;
+
+  @Column()
+  size: number;
+
+  @Column()
+  bed: string;
+
+  @Column({ type: 'text' })
+  description: string;
+
+  @Column({ type: 'simple-json' })
+  amenities: string[];
+
+  @Column({ type: 'simple-json' })
+  photos: string[];
+
+  @Column({ type: 'simple-enum', enum: ['available', 'maintenance', 'hidden'], default: 'available' })
+  status: RoomStatus;
+
+  @CreateDateColumn()
+  createdAt: Date;
+}</code></pre>
+
+  <h3>Réservations</h3>
+  <pre><code>// api/src/bookings/booking.entity.ts
+export type BookingStatus = 'confirmed' | 'checked_in' | 'completed' | 'cancelled';
+
+@Entity('bookings')
+export class Booking {
+  @PrimaryGeneratedColumn('uuid')
+  id: string;
+
+  @Column({ unique: true })
+  reference: string;
+
+  @ManyToOne(() => Room, (room) => room.bookings, {
+    eager: true,
+    onDelete: 'RESTRICT',
+  })
+  room: Room;
+
+  @ManyToOne(() => Client, (client) => client.bookings, {
+    eager: true,
+    onDelete: 'RESTRICT',
+  })
+  client: Client;
+
+  @Column({ type: 'date' })
+  checkIn: string;
+
+  @Column({ type: 'date' })
+  checkOut: string;
+
+  @Column({ type: 'simple-enum', enum: ['confirmed', 'checked_in', 'completed', 'cancelled'], default: 'confirmed' })
+  status: BookingStatus;
+
+  @Column({ default: 1 })
+  adults: number;
+
+  @Column({ default: 0 })
+  children: number;
+
+  @Column({ type: 'float', default: 0 })
+  total: number;
+
+  @Column({ type: 'text', default: '' })
+  notes: string;
+
+  @CreateDateColumn()
+  createdAt: Date;
+
+  @UpdateDateColumn()
+  updatedAt: Date;
+}</code></pre>
+
+  <p class="small">Les relations <code>eager: true</code> chargent automatiquement la chambre, la catégorie et le client avec chaque réservation : l’API n’a pas besoin de faire des requêtes supplémentaires côté frontend.</p>
+</section>
+
+
+<section>
+  <div class="eyebrow">Annexe A — Authentification</div>
+  <h2>A.3 — Connexion, jeton et rôles.</h2>
+
+  <h3>Vérification du mot de passe</h3>
+  <pre><code>// api/src/auth/auth.service.ts
+@Injectable()
+export class AuthService {
+  constructor(
+    @InjectRepository(User) private readonly users: Repository&lt;User&gt;,
+    private readonly jwt: JwtService,
+  ) {}
+
+  async login(dto: LoginDto) {
+    const user = await this.users.findOne({
+      where: { email: dto.email.trim().toLowerCase() },
+    });
+    if (!user) throw new UnauthorizedException('Identifiants incorrects.');
+
+    const valid = await bcrypt.compare(dto.password, user.passwordHash);
+    if (!valid) throw new UnauthorizedException('Identifiants incorrects.');
+
+    const token = await this.jwt.signAsync({ sub: user.id, role: user.role });
+    return {
+      token,
+      user: {
+        id: user.id,
+        email: user.email,
+        firstName: user.firstName,
+        lastName: user.lastName,
+        role: user.role,
+      },
+    };
+  }
+}</code></pre>
+
+  <div class="callout">
+    <p><strong>Sécurité.</strong> Le mot de passe reçu n’est jamais comparé en clair : <code>bcrypt.compare()</code> recalcule un hash avec le sel stocké et le compare à <code>passwordHash</code>. Le jeton signé contient l’identifiant et le rôle, mais jamais le mot de passe.</p>
+  </div>
+
+  <h3>Validation du jeton à chaque requête</h3>
+  <pre><code>// api/src/auth/jwt.strategy.ts
+export const JWT_SECRET = process.env.JWT_SECRET || 'reho-dev-secret-2026';
+
+@Injectable()
+export class JwtStrategy extends PassportStrategy(Strategy) {
+  constructor(
+    @InjectRepository(User) private readonly users: Repository&lt;User&gt;,
+  ) {
+    super({
+      jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
+      ignoreExpiration: false,
+      secretOrKey: JWT_SECRET,
+    });
+  }
+
+  async validate(payload: { sub: string }) {
+    const user = await this.users.findOne({ where: { id: payload.sub } });
+    if (!user) return null;
+    return {
+      id: user.id,
+      email: user.email,
+      firstName: user.firstName,
+      lastName: user.lastName,
+      role: user.role,
+    };
+  }
+}</code></pre>
+
+  <h3>Contrôle des rôles</h3>
+  <pre><code>// api/src/auth/roles.guard.ts
+@Injectable()
+export class RolesGuard implements CanActivate {
+  constructor(private reflector: Reflector) {}
+
+  canActivate(context: ExecutionContext): boolean {
+    const required = this.reflector.getAllAndOverride&lt;UserRole[]&gt;(ROLES_KEY, [
+      context.getHandler(),
+      context.getClass(),
+    ]);
+    if (!required || required.length === 0) return true;
+    const { user } = context.switchToHttp().getRequest();
+    return !!user && required.includes(user.role);
+  }
+}</code></pre>
+  <p>Une route décorée avec <code>@Roles('admin')</code> n’est accessible qu’à un utilisateur dont le rôle est <code>admin</code>. Sans décorateur, tout utilisateur authentifié passe.</p>
+</section>
+
+<section>
+  <div class="eyebrow">Annexe A — Réservations</div>
+  <h2>A.4 — Le contrôleur des réservations.</h2>
+  <p>Le contrôleur expose le parcours public, le ticket, le planning et les opérations d’administration. Chaque route protégée porte les deux guards <code>JwtAuthGuard</code> et <code>RolesGuard</code>.</p>
+  <pre><code>// api/src/bookings/bookings.controller.ts
+@Controller('bookings')
+export class BookingsController {
+  constructor(private readonly bookings: BookingsService) {}
+
+  @Post('public')
+  createPublic(@Body() dto: PublicBookingDto) {
+    return this.bookings.createPublic(dto);
+  }
+
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Get('planning')
+  planning(@Query('from') from: string, @Query('to') to: string) {
+    return this.bookings.findPlanning(from, to);
+  }
+
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Get()
+  findAll(@Query() query: BookingQueryDto) {
+    return this.bookings.findAll(query);
+  }
+
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Get(':id')
+  findOne(@Param('id') id: string) {
+    return this.bookings.findOne(id);
+  }
+
+  @Get(':id/ticket')
+  async ticket(
+    @Param('id') id: string,
+    @Query('email') email: string | undefined,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    const booking = await this.bookings.findOne(id);
+    if (
+      !email ||
+      email.trim().toLowerCase() !== booking.client.email.trim().toLowerCase()
+    ) {
+      throw new NotFoundException('Ticket introuvable.');
+    }
+    res.type('text/html; charset=utf-8');
+    return renderTicketPage(booking);
+  }
+
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Post(':id/ticket')
+  resendTicket(@Param('id') id: string) {
+    return this.bookings.sendTicket(id);
+  }
+
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Post()
+  create(@Body() dto: CreateBookingDto) {
+    return this.bookings.create(dto);
+  }
+
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Patch(':id/status')
+  updateStatus(@Param('id') id: string, @Body('status') status: string) {
+    return this.bookings.updateStatus(id, status);
+  }
+
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Patch(':id')
+  update(@Param('id') id: string, @Body() dto: UpdateBookingDto) {
+    return this.bookings.update(id, dto);
+  }
+
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('admin')
+  @Delete(':id')
+  remove(@Param('id') id: string) {
+    return this.bookings.remove(id);
+  }
+}</code></pre>
+  <div class="callout warn">
+    <p><strong>Ticket public.</strong> La route <code>GET /bookings/:id/ticket?email=…</code> n’est pas protégée par JWT, car le client n’a pas de compte. Elle exige donc l’e-mail exact du titulaire ; une adresse erronée renvoie volontairement <strong>404</strong> et non 403, pour ne pas révéler l’existence de la réservation.</p>
+  </div>
+</section>
+
+
+<section>
+  <div class="eyebrow">Annexe A — Le cœur métier</div>
+  <h2>A.5 — Créer une réservation sans conflit.</h2>
+  <p>Toute la logique critique tient dans <code>BookingsService</code>. La création passe par <code>createInternal()</code>, utilisée à la fois par le site public et par l’administration.</p>
+
+  <h3>Validation des dates et référence</h3>
+  <pre><code>// api/src/bookings/bookings.service.ts
+private assertDates(checkIn: string, checkOut: string) {
+  if (!isValidISODate(checkIn) || !isValidISODate(checkOut)) {
+    throw new BadRequestException('Dates invalides (format attendu : AAAA-MM-JJ).');
+  }
+  if (nightsBetween(checkIn, checkOut) &lt; 1) {
+    throw new BadRequestException("La date de départ doit être postérieure à l'arrivée.");
+  }
+}
+
+private reference() {
+  const stamp = Date.now().toString(36).toUpperCase().slice(-5);
+  const rand = Math.random().toString(36).toUpperCase().slice(2, 4);
+  return `RHO-${stamp}${rand}`;
+}</code></pre>
+
+  <h3>Création transactionnelle</h3>
+  <pre><code>private async createInternal(input: {
+  roomId: string; clientId: string;
+  checkIn: string; checkOut: string;
+  adults?: number; children?: number;
+  notes?: string; status?: string;
+}) {
+  this.assertDates(input.checkIn, input.checkOut);
+
+  return this.dataSource.transaction(async (manager) =&gt; {
+    const room = await manager.findOne(Room, {
+      where: { id: input.roomId },
+      relations: ['category'],
+    });
+    if (!room) throw new NotFoundException('Chambre introuvable.');
+    if (room.status === 'hidden' || room.status === 'maintenance') {
+      throw new ConflictException('Cette chambre n’est pas ouverte à la réservation.');
+    }
+
+    const client = await manager.findOne(Client, { where: { id: input.clientId } });
+    if (!client) throw new NotFoundException('Client introuvable.');
+
+    const guests = (input.adults ?? 1) + (input.children ?? 0);
+    if (guests &gt; room.capacity) {
+      throw new ConflictException(
+        `Cette chambre accueille ${room.capacity} personne(s) maximum.`,
+      );
+    }
+
+    const existing = await manager
+      .createQueryBuilder(Booking, 'b')
+      .where('b.roomId = :roomId', { roomId: room.id })
+      .andWhere('b.status != :cancelled', { cancelled: 'cancelled' })
+      .andWhere('b.checkIn &lt; :checkOut', { checkOut: input.checkOut })
+      .andWhere('b.checkOut &gt; :checkIn', { checkIn: input.checkIn })
+      .getOne();
+
+    if (existing) {
+      throw new ConflictException(
+        `Chambre indisponible sur ces dates (réservation ${existing.reference}).`,
+      );
+    }
+
+    const nights = nightsBetween(input.checkIn, input.checkOut);
+    const booking = manager.create(Booking, {
+      reference: this.reference(),
+      room,
+      client,
+      checkIn: input.checkIn,
+      checkOut: input.checkOut,
+      adults: input.adults ?? 1,
+      children: input.children ?? 0,
+      notes: input.notes ?? '',
+      status: (input.status as BookingStatus) ?? 'confirmed',
+      total: nights * room.pricePerNight,
+    });
+    return manager.save(booking);
+  });
+}</code></pre>
+
+  <div class="callout ok">
+    <p><strong>La règle anti-double.</strong> Le <code>WHERE</code> ci-dessus traduit exactement : <em>arrivée nouvelle &lt; départ existant</em> ET <em>départ nouveau &gt; arrivée existante</em>, en ignorant les annulations. Un départ le matin et une arrivée le soir du même jour ne se chevauchent donc pas. Le test réel a renvoyé HTTP 409 avec la référence en conflit.</p>
+  </div>
+
+  <h3>Réservation publique et fiche client</h3>
+  <pre><code>async createPublic(dto: PublicBookingDto) {
+  const email = dto.email.trim().toLowerCase();
+  let client = await this.clients.findByEmail(email);
+  if (!client) {
+    client = await this.clients.create({
+      firstName: dto.firstName,
+      lastName: dto.lastName,
+      email,
+      phone: dto.phone,
+      country: dto.country,
+    });
+  }
+  const booking = await this.createInternal({
+    roomId: dto.roomId,
+    clientId: client.id,
+    checkIn: dto.checkIn,
+    checkOut: dto.checkOut,
+    adults: dto.adults,
+    children: dto.children,
+    notes: dto.notes,
+  });
+  return { ...booking, ticket: await this.mail.sendTicket(booking) };
+}</code></pre>
+
+  <h3>Calcul des disponibilités</h3>
+  <pre><code>async availability(checkIn: string, checkOut: string, guests = 1) {
+  this.assertDates(checkIn, checkOut);
+  const nights = nightsBetween(checkIn, checkOut);
+
+  const rooms = await this.rooms.find({
+    where: { status: Not('hidden') },
+    relations: ['category'],
+    order: { number: 'ASC' },
+  });
+  const active = await this.bookings.find({
+    where: { status: Not('cancelled') },
+    relations: ['client'],
+  });
+
+  return {
+    checkIn, checkOut, nights,
+    rooms: rooms.map((room) =&gt; {
+      const conflicts = active
+        .filter((b) =&gt;
+          b.room?.id === room.id &amp;&amp;
+          BLOCKING.includes(b.status) &amp;&amp;
+          overlaps(checkIn, checkOut, b.checkIn, b.checkOut))
+        .map((b) =&gt; ({
+          bookingId: b.id, reference: b.reference,
+          checkIn: b.checkIn, checkOut: b.checkOut, status: b.status,
+        }));
+      const fits = room.capacity &gt;= Number(guests);
+      return {
+        ...room,
+        available: room.status === 'available' &amp;&amp; fits &amp;&amp; conflicts.length === 0,
+        reason: room.status === 'maintenance'
+          ? 'Chambre en entretien'
+          : !fits
+            ? 'Capacité insuffisante'
+            : conflicts.length &gt; 0
+              ? 'Déjà réservée sur ces dates'
+              : null,
+        conflicts,
+      };
+    }),
+  };
+}</code></pre>
+
+  <h3>Modification avec re-vérification</h3>
+  <pre><code>async update(id: string, dto: UpdateBookingDto) {
+  const booking = await this.findOne(id);
+  const checkIn = dto.checkIn ?? booking.checkIn;
+  const checkOut = dto.checkOut ?? booking.checkOut;
+  const roomId = dto.roomId ?? booking.room.id;
+  this.assertDates(checkIn, checkOut);
+
+  if (dto.roomId || dto.checkIn || dto.checkOut) {
+    const conflict = await this.conflict(roomId, checkIn, checkOut, id);
+    if (conflict) {
+      throw new ConflictException(
+        `Chambre indisponible sur ces dates (réservation ${conflict.reference}).`,
+      );
+    }
+  }
+
+  if (dto.roomId &amp;&amp; dto.roomId !== booking.room.id) {
+    const room = await this.rooms.findOne({ where: { id: dto.roomId } });
+    if (!room) throw new NotFoundException('Chambre introuvable.');
+    booking.room = room;
+    booking.total = nightsBetween(checkIn, checkOut) * room.pricePerNight;
+  } else if (dto.checkIn || dto.checkOut) {
+    booking.total = nightsBetween(checkIn, checkOut) * booking.room.pricePerNight;
+  }
+
+  booking.checkIn = checkIn;
+  booking.checkOut = checkOut;
+  if (dto.adults !== undefined) booking.adults = dto.adults;
+  if (dto.children !== undefined) booking.children = dto.children;
+  if (dto.notes !== undefined) booking.notes = dto.notes;
+  if (dto.status !== undefined) {
+    if (!STATUSES.includes(dto.status as BookingStatus)) {
+      throw new BadRequestException('Statut inconnu.');
+    }
+    booking.status = dto.status as BookingStatus;
+  }
+  return this.bookings.save(booking);
+}</code></pre>
+</section>
+
+
+<section>
+  <div class="eyebrow">Annexe A — Validation</div>
+  <h2>A.6 — Les DTO qui filtrent les entrées.</h2>
+  <p>Chaque route reçoit un DTO typé. <code>ValidationPipe</code> rejette automatiquement une requête qui ne respecte pas les décorateurs, avant même d’atteindre le service.</p>
+
+  <pre><code>// api/src/bookings/dto/booking.dto.ts
+export class PublicBookingDto {
+  @IsString()
+  roomId: string;
+
+  @Matches(DATE)          // DATE = /^\d{4}-\d{2}-\d{2}$/
+  checkIn: string;
+
+  @Matches(DATE)
+  checkOut: string;
+
+  @IsString()
+  firstName: string;
+
+  @IsString()
+  lastName: string;
+
+  @IsEmail()
+  email: string;
+
+  @IsOptional() @IsString()
+  phone?: string;
+
+  @IsOptional() @IsString()
+  country?: string;
+
+  @IsOptional() @IsInt() @Min(1)
+  adults?: number;
+
+  @IsOptional() @IsInt() @Min(0)
+  children?: number;
+
+  @IsOptional() @IsString()
+  notes?: string;
+}</code></pre>
+
+  <p>Le DTO d’administration ajoute <code>roomId</code> et <code>clientId</code> existants, et le DTO de modification rend tous les champs optionnels avec <code>@IsOptional()</code>. Le statut est contraint à quatre valeurs :</p>
+
+  <pre><code>export class UpdateBookingDto {
+  @IsOptional() @IsString()        roomId?: string;
+  @IsOptional() @IsString()        clientId?: string;
+  @IsOptional() @Matches(DATE)     checkIn?: string;
+  @IsOptional() @Matches(DATE)     checkOut?: string;
+  @IsOptional() @IsInt() @Min(1)   adults?: number;
+  @IsOptional() @IsInt() @Min(0)   children?: number;
+  @IsOptional() @IsString()        notes?: string;
+
+  @IsOptional()
+  @IsIn(['confirmed', 'checked_in', 'completed', 'cancelled'])
+  status?: string;
+}</code></pre>
+
+  <div class="callout">
+    <p><strong>Double barrière.</strong> Le frontend empêche aussi les dates incohérentes (départ après arrivée, arrivée passée), mais la validation serveur reste la seule qui compte : un appel direct à l’API avec de mauvaises dates reçoit une erreur <strong>400</strong>.</p>
+  </div>
+</section>
+
+<section>
+  <div class="eyebrow">Annexe A — Données de départ</div>
+  <h2>A.7 — Le seed et les comptes créés.</h2>
+  <p><code>SeedService</code> s’exécute une seule fois, au premier démarrage, si la table <code>users</code> est vide. Il crée les deux comptes, les catégories, les chambres, les clients et les réservations de démonstration.</p>
+
+  <pre><code>// api/src/seed/seed.service.ts
+async onApplicationBootstrap() {
+  if (process.env.SEED === 'false') return;
+  if ((await this.users.count()) &gt; 0) return;   // idempotent
+
+  this.log.log('Base vide — création du jeu de démonstration ReHo…');
+  const pass = await bcrypt.hash('admin1234', 10);
+  const passReception = await bcrypt.hash('reception1234', 10);
+
+  await this.users.save([
+    this.users.create({
+      email: 'admin@reho.bj',
+      passwordHash: pass,
+      firstName: 'Awa',
+      lastName: 'Houngbédji',
+      role: 'admin',
+    }),
+    this.users.create({
+      email: 'reception@reho.bj',
+      passwordHash: passReception,
+      firstName: 'Noé',
+      lastName: 'Dossou',
+      role: 'receptionist',
+    }),
+  ]);
+
+  const [ocean, garden, villa] = await this.categories.save([
+    this.categories.create({
+      slug: 'ocean',
+      name: 'Chambres Océan',
+      description: 'Des chambres lumineuses ouvertes sur l’Atlantique…',
+      image: IMG.ocean,
+      sortOrder: 1,
+    }),
+    this.categories.create({
+      slug: 'jardin',
+      name: 'Suites Jardin',
+      description: 'Un salon, une terrasse privative et le murmure des palmiers…',
+      image: IMG.garden,
+      sortOrder: 2,
+    }),
+    // … Villas ReHo (slug 'villa'), puis 12 chambres, 10 clients,
+    // 14 réservations de démonstration et leurs totaux calculés.
+  ]);
+}</code></pre>
+
+  <p class="small">Les descriptions ont été abrégées par « … » pour la lisibilité ; le fichier réel contient les textes complets. Les photos sont des URL Unsplash construites par le helper <code>photo(id, width)</code>.</p>
+
+  <h3>Contrôle d’idempotence</h3>
+  <table>
+    <thead><tr><th>Situation</th><th>Comportement</th></tr></thead>
+    <tbody>
+      <tr><td>Base neuve, <code>SEED</code> non défini</td><td>Création complète du jeu de démonstration.</td></tr>
+      <tr><td>Base contenant déjà un utilisateur</td><td>Le seed s’arrête immédiatement : aucune donnée n’est dupliquée.</td></tr>
+      <tr><td><code>SEED=false</code></td><td>Le seed ne s’exécute jamais, même sur base vide.</td></tr>
+      <tr><td>Redémarrage de l’API</td><td>Aucun effet sur les données existantes.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+
+<section>
+  <div class="eyebrow">Annexe A — Calculs</div>
+  <h2>A.8 — Dates, indicateurs et tableau de bord.</h2>
+
+  <h3>Utilitaires de dates</h3>
+  <p>Toutes les dates sont manipulées en texte ISO <code>AAAA-MM-JJ</code> et converties en UTC, ce qui évite les décalages de fuseau entre le serveur et le navigateur.</p>
+  <pre><code>// api/src/common/date.utils.ts
+export function todayISO(): string {
+  return new Date().toISOString().slice(0, 10);
+}
+
+export function addDaysISO(iso: string, days: number): string {
+  const d = new Date(`${iso}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+}
+
+export function nightsBetween(checkIn: string, checkOut: string): number {
+  const a = Date.parse(`${checkIn}T00:00:00Z`);
+  const b = Date.parse(`${checkOut}T00:00:00Z`);
+  return Math.round((b - a) / 86_400_000);
+}
+
+export function isValidISODate(value: string): boolean {
+  return /^\d{4}-\d{2}-\d{2}$/.test(value)
+    &amp;&amp; !Number.isNaN(Date.parse(`${value}T00:00:00Z`));
+}
+
+export function overlaps(aIn: string, aOut: string, bIn: string, bOut: string): boolean {
+  return aIn &lt; bOut &amp;&amp; aOut &gt; bIn;
+}</code></pre>
+
+  <h3>Indicateurs du tableau de bord</h3>
+  <p>Le service calcule l’occupation du soir, les arrivées et départs, le chiffre d’affaires du mois, l’ADR (prix moyen par nuit vendue) et une prévision à sept jours.</p>
+  <pre><code>// api/src/dashboard/dashboard.service.ts
+const today = todayISO();
+const month = today.slice(0, 7);
+
+const blocking = bookings.filter((b) =&gt;
+  b.status === 'confirmed' || b.status === 'checked_in');
+
+const occupiedTonight = new Set(
+  blocking
+    .filter((b) =&gt; b.checkIn &lt;= today &amp;&amp; b.checkOut &gt; today)
+    .map((b) =&gt; b.room.id),
+);
+
+const activeBookings = bookings.filter((b) =&gt; b.status !== 'cancelled');
+const monthBookings = activeBookings.filter((b) =&gt; b.checkIn.startsWith(month));
+const revenue = monthBookings.reduce((sum, b) =&gt; sum + Number(b.total), 0);
+const nightsSold = monthBookings.reduce(
+  (sum, b) =&gt; sum + Math.max(1, nightsBetween(b.checkIn, b.checkOut)),
+  0,
+);
+
+const forecast = Array.from({ length: 7 }, (_, i) =&gt; {
+  const date = addDaysISO(today, i);
+  const occupied = new Set(
+    blocking
+      .filter((b) =&gt; b.checkIn &lt;= date &amp;&amp; b.checkOut &gt; date)
+      .map((b) =&gt; b.room.id),
+  ).size;
+  return {
+    date,
+    occupied,
+    rooms: allRooms.length,
+    rate: allRooms.length ? Math.round((occupied / allRooms.length) * 100) : 0,
+  };
+});</code></pre>
+
+  <div class="callout">
+    <p><strong>Pourquoi calculer côté API ?</strong> Le frontend n’a pas à reproduire les règles de date. Il reçoit des indicateurs déjà calculés, cohérents avec la base, et se contente de les afficher.</p>
+  </div>
+</section>
+
+<section>
+  <div class="eyebrow">Annexe A — E-mail</div>
+  <h2>A.9 — Génération et envoi du ticket.</h2>
+
+  <h3>Transport SMTP ou aperçu local</h3>
+  <pre><code>// api/src/mail/mail.service.ts
+constructor() {
+  const host = process.env.SMTP_HOST;
+  if (host) {
+    this.mode = 'smtp';
+    const port = Number(process.env.SMTP_PORT || 587);
+    this.transporter = nodemailer.createTransport({
+      host,
+      port,
+      secure: process.env.SMTP_SECURE === 'true' ||
+        (process.env.SMTP_SECURE !== 'false' &amp;&amp; port === 465),
+      auth: process.env.SMTP_USER
+        ? { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS ?? '' }
+        : undefined,
+      connectionTimeout: 15000,
+      greetingTimeout: 15000,
+      socketTimeout: 25000,
+    });
+    this.log.log(`SMTP configuré via ${host}:${port}`);
+  } else {
+    this.mode = 'preview';
+    this.transporter = nodemailer.createTransport({ jsonTransport: true });
+    this.log.warn('SMTP non configuré : tickets générés dans api/data/outbox.');
+  }
+}</code></pre>
+
+  <h3>Envoi et repli</h3>
+  <pre><code>async sendTicket(booking: Booking): Promise&lt;TicketDelivery&gt; {
+  const to = booking.client?.email;
+  if (!to) {
+    return { sent: false, transport: 'error', to: '', error: 'E-mail client manquant.' };
+  }
+
+  const html = renderTicketEmail(booking);
+  const ics = buildTicketIcs(booking);
+  const previewPath = this.savePreview(booking, html, ics);   // toujours archivé
+
+  try {
+    const info = await this.transporter.sendMail({
+      from: this.from,
+      to,
+      bcc: process.env.MAIL_BCC || undefined,
+      replyTo: process.env.MAIL_REPLY_TO || 'reservation@reho.bj',
+      subject: `Votre ticket ReHo — ${booking.reference}`,
+      text: this.plainText(booking),
+      html,
+      attachments: [{
+        filename: `reho-${booking.reference}.ics`,
+        content: ics,
+        contentType: 'text/calendar; charset=utf-8; method=PUBLISH',
+      }],
+    });
+
+    if (this.mode === 'preview') {
+      return { sent: false, transport: 'preview', to, previewPath };
+    }
+    return { sent: true, transport: 'smtp', to };
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    return { sent: false, transport: 'error', to, previewPath, error: message };
+  }
+}</code></pre>
+  <p class="small">La version livrée construit le texte brut inline ; il est ici regroupé dans <code>plainText()</code> pour la lisibilité de l’extrait.</p>
+
+  <h3>Identité et calendrier</h3>
+  <pre><code>// api/src/mail/ticket.template.ts
+const BRAND = {
+  name: 'ReHo',
+  tagline: 'Hôtel boutique · Cotonou',
+  address: 'Boulevard de la Marina, Cotonou, Bénin',
+  phone: '+229 21 30 12 40',
+  email: 'bonjour@reho.bj',
+  site: process.env.PUBLIC_WEB_URL || 'http://localhost:5173',
+  api: process.env.PUBLIC_API_URL || 'http://localhost:3001/api',
+};
+
+export function ticketUrl(booking: Booking) {
+  const email = encodeURIComponent(booking.client?.email ?? '');
+  return `${BRAND.api}/bookings/${booking.id}/ticket?email=${email}`;
+}
+
+export function buildTicketIcs(booking: Booking) {
+  const dt = (iso: string) =&gt; iso.replaceAll('-', '');
+  return [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//ReHo//Reservation//FR',
+    'CALSCALE:GREGORIAN',
+    'METHOD:PUBLISH',
+    'BEGIN:VEVENT',
+    `UID:${booking.reference}@reho.bj`,
+    `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, '').split('.')[0]}Z`,
+    `DTSTART;VALUE=DATE:${dt(booking.checkIn)}`,
+    `DTEND;VALUE=DATE:${dt(booking.checkOut)}`,
+    `SUMMARY:Séjour au ReHo — ${booking.room?.name ?? 'Chambre'}`,
+    `LOCATION:${BRAND.address}`,
+    'END:VEVENT',
+    'END:VCALENDAR',
+  ].join('\r\n');
+}</code></pre>
+
+  <p>Le même corps HTML (<code>renderTicketBody</code>) sert à l’e-mail et à la page imprimable. <code>renderTicketEmail()</code> l’enveloppe dans un document complet ; <code>renderTicketPage()</code> ajoute une barre « Voir / imprimer mon ticket » masquée à l’impression.</p>
+
+  <h3>Variables d’environnement de l’e-mail</h3>
+  <table>
+    <thead><tr><th>Variable</th><th>Rôle</th><th>Exemple</th></tr></thead>
+    <tbody>
+      <tr><td><code>SMTP_HOST</code></td><td>Serveur d’envoi. Absent, le mode aperçu écrit dans <code>api/data/outbox</code>.</td><td><code>smtp.gmail.com</code></td></tr>
+      <tr><td><code>SMTP_PORT</code></td><td>Port du serveur (587 par défaut).</td><td><code>587</code></td></tr>
+      <tr><td><code>SMTP_SECURE</code></td><td>Connexion TLS immédiate ; déduit du port 465 si absent.</td><td><code>true</code></td></tr>
+      <tr><td><code>SMTP_USER</code></td><td>Identifiant du compte expéditeur.</td><td><code>reservation@reho.bj</code></td></tr>
+      <tr><td><code>SMTP_PASS</code></td><td>Mot de passe ou clé d’application du compte.</td><td><code>••••••••</code></td></tr>
+      <tr><td><code>MAIL_BCC</code></td><td>Copie cachée systématique, utile pour archiver les envois.</td><td><code>archive@reho.bj</code></td></tr>
+      <tr><td><code>MAIL_REPLY_TO</code></td><td>Adresse de réponse affichée au client.</td><td><code>reservation@reho.bj</code></td></tr>
+      <tr><td><code>PUBLIC_WEB_URL</code></td><td>URL du site insérée dans le ticket.</td><td><code>https://reho.bj</code></td></tr>
+      <tr><td><code>PUBLIC_API_URL</code></td><td>URL de l’API utilisée pour le lien du ticket.</td><td><code>https://api.reho.bj</code></td></tr>
+    </tbody>
+  </table>
+  <p class="small">Sans <code>SMTP_HOST</code>, chaque ticket est tout de même généré et archivé : le fichier HTML et le fichier ICS restent consultables dans <code>api/data/outbox</code>. Dès qu’un serveur est configuré, le même code envoie réellement le message, sans modification.</p>
+</section>
+
+
+<section class="page" id="annexeB">
+  <div class="eyebrow">Annexe B — Code frontend</div>
+  <h2>Le frontend, ligne par ligne.</h2>
+  <p>Les extraits ci-dessous proviennent de <code>web/src</code>. L’application est une SPA React : un seul <code>index.html</code>, un routeur côté navigateur et des appels JSON vers l’API.</p>
+
+  <h3>B.1 — Montage de l’application</h3>
+  <pre><code>// web/src/main.tsx
+import { StrictMode } from 'react';
+import { createRoot } from 'react-dom/client';
+import 'react-day-picker/style.css';
+import App from './App';
+import './styles.css';
+
+createRoot(document.getElementById('root')!).render(
+  &lt;StrictMode&gt;
+    &lt;App /&gt;
+  &lt;/StrictMode&gt;,
+);</code></pre>
+
+  <h3>Routeur et layouts</h3>
+  <pre><code>// web/src/App.tsx
+export default function App() {
+  return (
+    &lt;BrowserRouter&gt;
+      &lt;AuthProvider&gt;
+        &lt;ToastProvider&gt;
+          &lt;SmoothScroll /&gt;
+          &lt;Preloader /&gt;
+          &lt;Routes&gt;
+            &lt;Route element={&lt;SiteLayout /&gt;}&gt;
+              &lt;Route index element={&lt;Home /&gt;} /&gt;
+              &lt;Route path="chambres" element={&lt;Rooms /&gt;} /&gt;
+              &lt;Route path="chambres/:id" element={&lt;RoomDetail /&gt;} /&gt;
+              &lt;Route path="reserver" element={&lt;BookingPage /&gt;} /&gt;
+              &lt;Route path="confirmation" element={&lt;Confirmation /&gt;} /&gt;
+              &lt;Route path="*" element={&lt;NotFound /&gt;} /&gt;
+            &lt;/Route&gt;
+            &lt;Route path="hotel" element={&lt;Login /&gt;} /&gt;
+            &lt;Route element={&lt;ProtectedRoute /&gt;}&gt;
+              &lt;Route path="hotel/admin" element={&lt;AdminLayout /&gt;}&gt;
+                &lt;Route index element={&lt;Dashboard /&gt;} /&gt;
+                &lt;Route path="planning" element={&lt;Planning /&gt;} /&gt;
+                &lt;Route path="reservations" element={&lt;AdminBookings /&gt;} /&gt;
+                &lt;Route path="disponibilites" element={&lt;AvailabilityPage /&gt;} /&gt;
+                &lt;Route path="chambres" element={&lt;AdminRooms /&gt;} /&gt;
+                &lt;Route path="clients" element={&lt;AdminClients /&gt;} /&gt;
+              &lt;/Route&gt;
+            &lt;/Route&gt;
+          &lt;/Routes&gt;
+        &lt;/ToastProvider&gt;
+      &lt;/AuthProvider&gt;
+    &lt;/BrowserRouter&gt;
+  );
+}</code></pre>
+
+  <p>Le routeur utilise des <strong>routes imbriquées</strong> : <code>SiteLayout</code> fournit la navigation publique et le pied de page ; <code>AdminLayout</code> fournit la barre latérale. <code>ProtectedRoute</code> enveloppe tout l’espace admin : sans session valide, l’utilisateur est renvoyé vers <code>/hotel</code>.</p>
+
+  <div class="callout">
+    <p><strong>Découpage.</strong> Un layout est un composant qui rend un <code>&lt;Outlet /&gt;</code> : React Router remplace cet emplacement par la page enfant. C’est ce qui permet de garder le menu et le footer sans les recharger d’une page à l’autre.</p>
+  </div>
+</section>
+
+<section>
+  <div class="eyebrow">Annexe B — Client API</div>
+  <h2>B.2 — Parler à l’API.</h2>
+  <p>Toutes les requêtes passent par un seul module. Il ajoute le jeton, sérialise le JSON, normalise les erreurs et nettoie la session sur un 401.</p>
+
+  <pre><code>// web/src/lib/api.ts
+const API_URL =
+  (import.meta.env.VITE_API_URL as string | undefined) ?? 'http://localhost:3001/api';
+
+const TOKEN_KEY = 'reho.token';
+const USER_KEY = 'reho.user';
+
+export function getToken(): string | null {
+  return localStorage.getItem(TOKEN_KEY);
+}
+
+export function setSession(token: string, user: unknown) {
+  localStorage.setItem(TOKEN_KEY, token);
+  localStorage.setItem(USER_KEY, JSON.stringify(user));
+}
+
+export function clearSession() {
+  localStorage.removeItem(TOKEN_KEY);
+  localStorage.removeItem(USER_KEY);
+}
+
+export class ApiError extends Error {
+  status: number;
+  constructor(message: string, status: number) {
+    super(message);
+    this.status = status;
+  }
+}
+
+async function request&lt;T&gt;(path: string, options: RequestInit = {}): Promise&lt;T&gt; {
+  const token = getToken();
+  const headers = new Headers(options.headers);
+  headers.set('Content-Type', 'application/json');
+  if (token) headers.set('Authorization', `Bearer ${token}`);
+
+  let res: Response;
+  try {
+    res = await fetch(`${API_URL}${path}`, { ...options, headers });
+  } catch {
+    throw new ApiError(
+      'Impossible de joindre le serveur. Vérifiez que l’API est démarrée sur le port 3001.',
+      0,
+    );
+  }
+
+  if (!res.ok) {
+    let message = `Erreur ${res.status}`;
+    try {
+      const body = await res.json();
+      message = Array.isArray(body.message)
+        ? body.message.join(' · ')
+        : body.message || message;
+    } catch {
+      /* réponse non JSON */
+    }
+    if (res.status === 401 &amp;&amp; !path.includes('/auth/login')) {
+      clearSession();
+    }
+    throw new ApiError(message, res.status);
+  }
+
+  if (res.status === 204) return undefined as T;
+  return (await res.json()) as T;
+}
+
+export const api = {
+  get: &lt;T&gt;(path: string) =&gt; request&lt;T&gt;(path),
+  post: &lt;T&gt;(path: string, body?: unknown) =&gt;
+    request&lt;T&gt;(path, { method: 'POST', body: JSON.stringify(body ?? {}) }),
+  patch: &lt;T&gt;(path: string, body?: unknown) =&gt;
+    request&lt;T&gt;(path, { method: 'PATCH', body: JSON.stringify(body ?? {}) }),
+  delete: &lt;T&gt;(path: string) =&gt; request&lt;T&gt;(path, { method: 'DELETE' }),
+};</code></pre>
+  <p class="small">Les clés de stockage sont préfixées <code>reho.</code> pour éviter tout conflit avec d’autres applications du même navigateur.</p>
+</section>
+
+<section>
+  <div class="eyebrow">Annexe B — Session</div>
+  <h2>B.3 — Contexte d’authentification et routes protégées.</h2>
+
+  <pre><code>// web/src/context/AuthContext.tsx
+export function AuthProvider({ children }: { children: ReactNode }) {
+  const [user, setUser] = useState&lt;AuthUser | null&gt;(() =&gt; getStoredUser&lt;AuthUser&gt;());
+  const [ready, setReady] = useState(false);
+
+  useEffect(() =&gt; {
+    let alive = true;
+    const boot = async () =&gt; {
+      if (!getToken()) {
+        setReady(true);
+        return;
+      }
+      try {
+        const me = await api.get&lt;AuthUser&gt;('/auth/me');
+        if (alive) {
+          setUser(me);
+          setSession(getToken()!, me);
+        }
+      } catch {
+        clearSession();
+        if (alive) setUser(null);
+      } finally {
+        if (alive) setReady(true);
+      }
+    };
+    boot();
+    return () =&gt; { alive = false; };
+  }, []);
+
+  const login = useCallback(async (email: string, password: string) =&gt; {
+    const res = await api.post&lt;LoginResponse&gt;('/auth/login', { email, password });
+    setSession(res.token, res.user);
+    setUser(res.user);
+    return res.user;
+  }, []);
+
+  const logout = useCallback(() =&gt; {
+    clearSession();
+    setUser(null);
+  }, []);
+
+  const value = useMemo(
+    () =&gt; ({ user, ready, login, logout }),
+    [user, ready, login, logout],
+  );
+
+  return &lt;AuthContext.Provider value={value}&gt;{children}&lt;/AuthContext.Provider&gt;;
+}
+
+export function useAuth() {
+  const ctx = useContext(AuthContext);
+  if (!ctx) throw new Error('useAuth doit être utilisé dans AuthProvider');
+  return ctx;
+}</code></pre>
+
+  <p><code>ready</code> évite un faux départ : tant que la session stockée n’a pas été vérifiée par <code>/auth/me</code>, l’application affiche un chargement au lieu de rediriger un utilisateur pourtant connecté.</p>
+
+  <pre><code>// web/src/components/ProtectedRoute.tsx
+export function ProtectedRoute() {
+  const { user, ready } = useAuth();
+  const location = useLocation();
+
+  if (!ready) {
+    return (
+      &lt;div className="flex min-h-screen items-center justify-center bg-ivory"&gt;
+        &lt;Spinner className="text-brass" /&gt;
+      &lt;/div&gt;
+    );
+  }
+  if (!user) return &lt;Navigate to="/hotel" replace state={{ from: location }} /&gt;;
+  return &lt;Outlet /&gt;;
+}</code></pre>
+</section>
+
+
+<section>
+  <div class="eyebrow">Annexe B — Réservation</div>
+  <h2>B.4 — La page de réservation.</h2>
+  <p>La page lit la chambre depuis l’URL, calcule le séjour côté navigateur pour l’affichage, puis envoie le formulaire à l’API. Le calcul local est indicatif : le total définitif est recalculé par le serveur.</p>
+
+  <pre><code>// web/src/pages/BookingPage.tsx
+const stay = useMemo(
+  () =&gt; (checkIn &amp;&amp; checkOut ? nights(checkIn, checkOut) : 0),
+  [checkIn, checkOut],
+);
+const total = room &amp;&amp; stay &gt; 0 ? room.pricePerNight * stay : 0;
+const validDates = checkIn &amp;&amp; checkOut &amp;&amp; checkOut &gt; checkIn &amp;&amp; checkIn &gt;= todayISO();
+
+const submit = async (e: React.FormEvent) =&gt; {
+  e.preventDefault();
+  if (!accepted) {
+    setError('Merci d’accepter les conditions de séjour.');
+    return;
+  }
+  setSubmitting(true);
+  setError('');
+  try {
+    const booking = await api.post&lt;Booking&gt;('/bookings/public', {
+      roomId: room.id,
+      checkIn,
+      checkOut,
+      adults,
+      children: Number(form.children),
+      firstName: form.firstName.trim(),
+      lastName: form.lastName.trim(),
+      email: form.email.trim(),
+      phone: form.phone.trim(),
+      country: form.country,
+      notes: form.notes.trim(),
+    });
+    navigate('/confirmation', { state: { booking } });
+  } catch (err) {
+    setError((err as Error).message);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  } finally {
+    setSubmitting(false);
+  }
+};</code></pre>
+
+  <p>La réservation créée est transmise à la page de confirmation via <code>state</code>, sans nouvel appel réseau. Elle contient déjà le ticket renvoyé par l’API.</p>
+
+  <h3>Formatage partagé</h3>
+  <pre><code>// web/src/lib/format.ts
+import { addDays, differenceInCalendarDays, format, parseISO } from 'date-fns';
+import { fr } from 'date-fns/locale';
+
+export const todayISO = () =&gt; format(new Date(), 'yyyy-MM-dd');
+
+export const nights = (checkIn: string, checkOut: string) =&gt;
+  Math.max(0, differenceInCalendarDays(parseISO(checkOut), parseISO(checkIn)));
+
+export const money = (value: number) =&gt;
+  new Intl.NumberFormat('fr-FR', {
+    style: 'currency',
+    currency: 'EUR',
+    maximumFractionDigits: 0,
+  }).format(value);
+
+export const shortDate = (iso: string) =&gt;
+  format(parseISO(iso), 'd MMM', { locale: fr });
+
+export const longDate = (iso: string) =&gt;
+  format(parseISO(iso), 'EEEE d MMMM yyyy', { locale: fr });
+
+export const bookingStatusLabel: Record&lt;string, string&gt; = {
+  confirmed: 'Confirmée',
+  checked_in: 'En séjour',
+  completed: 'Terminée',
+  cancelled: 'Annulée',
+};</code></pre>
+</section>
+
+<section>
+  <div class="eyebrow">Annexe B — Design system</div>
+  <h2>B.5 — Thème, animations et build.</h2>
+  <p>Le thème est déclaré une seule fois avec la directive <code>@theme</code> de Tailwind 4 : chaque couleur devient une classe utilitaire (<code>bg-ivory</code>, <code>text-brass</code>…) utilisable partout.</p>
+
+  <pre><code>/* web/src/styles.css */
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..600&amp;family=Manrope:wght@300;400;500;600;700&amp;display=swap');
+@import 'tailwindcss';
+
+@theme {
+  --color-ivory: #f5efe6;
+  --color-paper: #fbf8f2;
+  --color-sand: #e9dfd0;
+  --color-ink: #14110f;
+  --color-ash: #6e675f;
+  --color-brass: #b08d57;
+  --color-terracotta: #a4543a;
+  --color-night: #10241e;
+  --color-night-soft: #1b332b;
+  --color-sea: #3d6a5d;
+  --color-rose: #c98f7a;
+
+  --font-display: 'Fraunces', 'Cormorant Garamond', Georgia, serif;
+  --font-sans: 'Manrope', ui-sans-serif, system-ui, sans-serif;
+
+  --shadow-lift: 0 24px 60px -30px rgb(20 17 15 / 0.35);
+  --shadow-panel: 0 30px 90px -40px rgb(20 17 15 / 0.5);
+}</code></pre>
+
+  <h3>Révélation au défilement (Motion)</h3>
+  <pre><code>// web/src/components/Reveal.tsx
+export function Reveal({ children, delay = 0, y = 28, className = '' }: {
+  children: ReactNode; delay?: number; y?: number; className?: string;
+}) {
+  const reduce = useReducedMotion();
+  return (
+    &lt;motion.div
+      className={className}
+      initial={reduce ? false : { opacity: 0, y }}
+      whileInView={reduce ? undefined : { opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: '-80px' }}
+      transition={{ duration: 0.9, delay, ease: [0.22, 1, 0.36, 1] }}
+    &gt;
+      {children}
+    &lt;/motion.div&gt;
+  );
+}</code></pre>
+  <p><code>useReducedMotion()</code> désactive l’animation si le système demande moins de mouvement. L’animation ne se joue qu’une fois par élément (<code>once: true</code>).</p>
+
+  <h3>Configuration Vite</h3>
+  <pre class="no-break"><code>// web/vite.config.ts
+import { defineConfig } from 'vite';
+import react from '@vitejs/plugin-react';
+import tailwindcss from '@tailwindcss/vite';
+
+export default defineConfig({
+  plugins: [react(), tailwindcss()],
+  server: {
+    port: 5173,
+    strictPort: true,
+  },
+});</code></pre>
+  <p>Le plugin React active Fast Refresh ; le plugin Tailwind compile le thème à la volée. <code>strictPort</code> garantit que le serveur refuse de démarrer sur un autre port, ce qui évite les incohérences avec l’URL de l’API autorisée en CORS.</p>
+</section>
+
+
+<section>
+  <div class="eyebrow">Annexe — Aperçus</div>
+  <h2>Le rendu réel de l’application.</h2>
+  <p class="small">Captures réalisées le 8 décembre 2026 sur l’application en fonctionnement.</p>
+  <div class="shots">
+    <div class="shot wide"><div class="crop"><img src="../tools/shots/home-full.png" alt="Accueil ReHo"></div><p>Accueil public — hero, formulaire de recherche et navigation.</p></div>
+    <div class="shot"><img src="../tools/shots/rooms2.png" alt="Catalogue des chambres"><p>Catalogue — 11 chambres visibles, photos distinctes par chambre.</p></div>
+    <div class="shot"><img src="../tools/shots/room-301.png" alt="Détail Villa ReHo 01"><p>Détail d’une villa — galerie, calendrier et calcul du séjour.</p></div>
+    <div class="shot"><img src="../tools/shots/admin-planning.png" alt="Planning admin"><p>Planning — une ligne par chambre, une colonne par jour.</p></div>
+    <div class="shot"><img src="../tools/shots/admin-bookings.png" alt="Réservations admin"><p>Réservations — références RHO, statuts, renvoi de ticket.</p></div>
+    <div class="shot wide fit"><div class="crop"><img src="../tools/shots/ticket-email.png" alt="Ticket de séjour"></div><p>Ticket HTML généré automatiquement — référence, séjour, total, lien imprimable et ICS.</p></div>
+  </div>
+</section>
+
+<!-- ================= FIN ================= -->
+<section class="page">
+  <div class="eyebrow">Fin du document</div>
+  <h2>ReHo — synthèse.</h2>
+  <div class="grid2">
+    <div class="card">
+      <h4>Base de données</h4>
+      <p>SQLite 3.53.2, fichier <code>hotel.sqlite</code>, 5 tables, généré par TypeORM et better-sqlite3. Deux comptes internes, 13 clients, 12 chambres, 16 réservations.</p>
+    </div>
+    <div class="card">
+      <h4>Applications</h4>
+      <p>API NestJS 11 + frontend React 19/Vite 7. TypeScript partout, Tailwind 4, Motion, React Router 7, react-day-picker. Le code commenté est reproduit dans les annexes A (backend) et B (frontend).</p>
+    </div>
+    <div class="card">
+      <h4>Fonction clé</h4>
+      <p>Réservation anti-double, ticket HTML + ICS envoyé automatiquement, mode aperçu local quand SMTP n’est pas configuré.</p>
+    </div>
+    <div class="card">
+      <h4>À faire avant production</h4>
+      <p>Changer les mots de passe, définir un JWT secret fort, configurer SMTP, activer HTTPS, planifier les sauvegardes et désactiver <code>synchronize</code>.</p>
+    </div>
+  </div>
+
+  <div class="callout" style="margin-top:8mm">
+    <p><strong>Contact projet</strong><br>ReHo — Boulevard de la Marina, Cotonou, Bénin<br>+229 21 30 12 40 · bonjour@reho.bj</p>
+  </div>
+
+  <div class="doc-footer">
+    <span>Documentation technique ReHo — version 1.0</span>
+    <span>Décembre 2026</span>
+  </div>
+</section>
+
+</body>
+</html>
